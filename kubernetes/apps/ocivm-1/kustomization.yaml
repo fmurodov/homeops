@@ -11,3 +11,4 @@ resources:
   - ./boinc
   - ./dev-isolated
   - ./homepage/ks.yaml
+  - ./cloudflared/ks.yaml

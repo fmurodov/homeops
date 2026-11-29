@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudflared-config
+data:
+  config.yaml: |
+    tunnel: ${CLOUDFLARE_TUNNEL_ID}
+    credentials-file: /etc/cloudflared/credentials/credentials.json
+    originRequest:
+      http2Origin: true
+      matchSNItoHost: true
+      noTLSVerify: true
+    # Same rules as talos1018's config; no hostname points here yet.
+    ingress:
+      - service: http_status:404
