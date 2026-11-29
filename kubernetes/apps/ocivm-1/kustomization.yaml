@@ -12,3 +12,4 @@ resources:
   - ./dev-isolated
   - ./homepage/ks.yaml
   - ./cloudflared/ks.yaml
+  - ./self-hosted

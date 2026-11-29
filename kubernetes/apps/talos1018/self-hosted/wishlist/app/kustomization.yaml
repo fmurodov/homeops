@@ -4,11 +4,14 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: self-hosted
 resources:
+  - ../../../../base/self-hosted/wishlist
   - ./pvc.yaml
-  - ./configmap.yaml
-  - ./litestream-configmap.yaml
   - ./wishlist-r2-secret.sops.yaml
-  - ./deployment.yaml
-  - ./service.yaml
-  - ./networkpolicy.yaml
-  - ./httproute.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: wishlist
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/env/4/value
+        value: "${IPV6_PREFIX_GUA}:100::/56"

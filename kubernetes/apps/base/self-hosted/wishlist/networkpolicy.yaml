@@ -1,9 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
 # Public via the tunnel, so only the gateway may reach it, and it may only
-# reach DNS, Pocket ID on internal-gateway and the internet: Pocket ID by its
-# public name for discovery, and the shops whose item pages it reads
-# (homeops-project#132).
+# reach DNS and the internet: Pocket ID by its public name, and the shops
+# whose item pages it reads (homeops-project#132).
 # kubelet probes come from the host, which Cilium allows by default.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -30,18 +29,6 @@ spec:
             - port: "53"
               protocol: UDP
             - port: "53"
-              protocol: TCP
-    # Pocket ID's token, userinfo and JWKS endpoints are on its internal host
-    # (internal-gateway). Cilium's Envoy checks this pod's egress against the
-    # backend it routes to, not the gateway address, so allow Pocket ID's pods
-    # on their container port. Without this, Envoy answers 403.
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: security
-            app.kubernetes.io/name: pocket-id
-      toPorts:
-        - ports:
-            - port: "1411"
               protocol: TCP
     # Internet only, as in n8n: no private, ULA or home GUA ranges.
     - toPorts:
