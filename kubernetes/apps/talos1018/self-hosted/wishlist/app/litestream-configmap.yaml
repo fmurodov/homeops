@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wishlist-litestream
+data:
+  litestream.yml: |
+    dbs:
+      - path: /data/prod.db
+        replica:
+          type: s3
+          bucket: homeops-ha
+          path: wishlist/db
+          endpoint: $${R2_ENDPOINT}
+          region: auto

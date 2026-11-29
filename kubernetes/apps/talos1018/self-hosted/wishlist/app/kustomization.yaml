@@ -6,6 +6,8 @@ namespace: self-hosted
 resources:
   - ./pvc.yaml
   - ./configmap.yaml
+  - ./litestream-configmap.yaml
+  - ./wishlist-r2-secret.sops.yaml
   - ./deployment.yaml
   - ./service.yaml
   - ./networkpolicy.yaml

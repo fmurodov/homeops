@@ -29,6 +29,75 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+      # Copy the database and uploads to R2 for ocivm-1's standby (#167).
+      initContainers:
+        - name: litestream
+          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
+          restartPolicy: Always
+          args: [replicate, -config, /etc/litestream.yml]
+          envFrom:
+            - secretRef:
+                name: wishlist-r2-secret
+          securityContext: &sidecar-security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              subPath: data
+            - name: litestream
+              mountPath: /etc/litestream.yml
+              subPath: litestream.yml
+              readOnly: true
+        - name: uploads-sync
+          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+          restartPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - while true; do rclone sync /uploads r2:homeops-ha/wishlist/uploads --s3-no-check-bucket; sleep 600; done
+          env:
+            - name: RCLONE_CONFIG_R2_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_R2_PROVIDER
+              value: Cloudflare
+            - name: RCLONE_CONFIG_R2_ENV_AUTH
+              value: "true"
+            - name: RCLONE_CONFIG_R2_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: wishlist-r2-secret
+                  key: R2_ENDPOINT
+            - name: RCLONE_CACHE_DIR
+              value: /tmp
+          envFrom:
+            - secretRef:
+                name: wishlist-r2-secret
+          securityContext: *sidecar-security
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /uploads
+              subPath: uploads
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
       containers:
         - name: wishlist
           image: ghcr.io/cmintey/wishlist:v0.69.0@sha256:a3c0482c5d55155a3aa96c4cbb63d2aa379f02ae3bbeb76909ffed2b15980f36
@@ -92,3 +161,8 @@ spec:
         - name: caddyfile
           configMap:
             name: wishlist
+        - name: litestream
+          configMap:
+            name: wishlist-litestream
+        - name: tmp
+          emptyDir: {}
