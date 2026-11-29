@@ -16,7 +16,7 @@
   <suspend_cpu_usage>0</suspend_cpu_usage>
   <niu_suspend_cpu_usage>0</niu_suspend_cpu_usage>
 
-  <!-- 12 GB RAM shared with ollama (model stays loaded) and the rest of the cluster. -->
+  <!-- 12 GB RAM shared with the rest of the cluster. -->
   <ram_max_used_busy_pct>30</ram_max_used_busy_pct>
   <ram_max_used_idle_pct>30</ram_max_used_idle_pct>
 

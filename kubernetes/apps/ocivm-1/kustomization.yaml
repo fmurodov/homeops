@@ -7,7 +7,6 @@ resources:
   - ./network
   - ./cert-manager/ks.yaml
   - ./observability
-  - ./ai
   - ./guest
   - ./boinc
   - ./homepage/ks.yaml

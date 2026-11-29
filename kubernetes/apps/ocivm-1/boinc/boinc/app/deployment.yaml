@@ -27,6 +27,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       # Let tasks checkpoint before the pod goes.
+      priorityClassName: low-priority
       terminationGracePeriodSeconds: 120
       containers:
         - name: boinc
