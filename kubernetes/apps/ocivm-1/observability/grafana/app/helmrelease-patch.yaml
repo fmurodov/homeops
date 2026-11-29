@@ -8,3 +8,30 @@ spec:
     # local-path applies no fsGroup, so the chown can't enter Grafana's 472-owned dirs.
     initChownData:
       enabled: false
+    # $${VAR} in grafana.ini: Flux leaves ${VAR} for Grafana to read from env.
+    envValueFrom:
+      GF_OIDC_CLIENT_ID:
+        secretKeyRef:
+          name: grafana-secret
+          key: OIDC_CLIENT_ID
+      GF_OIDC_CLIENT_SECRET:
+        secretKeyRef:
+          name: grafana-secret
+          key: OIDC_CLIENT_SECRET
+    # The admin password login stays as break-glass while Pocket ID runs only at home.
+    grafana.ini:
+      auth:
+        login_maximum_inactive_lifetime_duration: 1d
+        login_maximum_duration: 30d
+      auth.generic_oauth:
+        enabled: true
+        name: Pocket ID
+        client_id: $${GF_OIDC_CLIENT_ID}
+        client_secret: $${GF_OIDC_CLIENT_SECRET}
+        scopes: openid profile email groups
+        auth_url: https://pid.${DOMAIN}/authorize
+        token_url: https://pid.${DOMAIN}/api/oidc/token
+        api_url: https://pid.${DOMAIN}/api/oidc/userinfo
+        auto_sign_up: true
+        groups_attribute_path: groups
+        role_attribute_path: contains(groups[*], 'grafana-admin') && 'Admin' || 'Viewer'
