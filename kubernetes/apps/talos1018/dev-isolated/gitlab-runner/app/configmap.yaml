@@ -20,6 +20,12 @@ data:
     out=/etc/gitlab-runner/config.toml
     cp /template/config.head.toml "$out"
 
+    # Without a node_selector the executor pulls the x86_64 helper image.
+    case "$(uname -m)" in
+      aarch64) arch=arm64 ;;
+      *) arch=amd64 ;;
+    esac
+
     found=0
     for f in /secrets/*; do
       [ -f "$f" ] || continue  # skip kubelet's ..data symlinks
@@ -33,7 +39,7 @@ data:
       esac
 
       printf '\n' >> "$out"
-      sed -e "s|__NAME__|$name|g" -e "s|__TOKEN__|$token|g" \
+      sed -e "s|__NAME__|$name|g" -e "s|__TOKEN__|$token|g" -e "s|__ARCH__|$arch|g" \
         /template/config.runner.toml >> "$out"
       found=$((found + 1))
       echo "  + $name"
@@ -119,6 +125,9 @@ data:
         service_memory_limit = "512Mi"
         service_ephemeral_storage_request = "256Mi"
         service_ephemeral_storage_limit = "1Gi"
+
+        [runners.kubernetes.node_selector]
+          "kubernetes.io/arch" = "__ARCH__"
 
         [runners.kubernetes.pod_labels]
           "app.kubernetes.io/name" = "gitlab-runner-job"
