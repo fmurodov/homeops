@@ -36,8 +36,6 @@ spec:
               value: "file:/app/data/pocket-id.db?_journal_mode=WAL&_busy_timeout=2500&_txlock=immediate"
             - name: APP_URL
               value: "https://pid.${DOMAIN}"
-            - name: INTERNAL_APP_URL
-              value: "https://pid.${CLUSTER_DOMAIN}"
             - name: TRUST_PROXY
               value: "true"
             - name: TZ
