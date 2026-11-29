@@ -25,9 +25,11 @@ a wrong pairing fails rather than reaching the other cluster.
 
 ## Install
 
-Oracle allows no custom images here (`custom-image-count` is 0), so the VM
-boots Oracle's Ubuntu image and its cloud-init (fmurodov-tf) kexecs into the
-Talos Image Factory kernel. Talos then waits in maintenance mode.
+The VM boots a custom image (fmurodov-tf `oci_core_image.talos`): the Image
+Factory `oracle-arm64` image for this schematic, converted to a streamOptimized
+VMDK and uploaded by hand to bucket `talos-images`, with UEFI_64 set through an
+image capability schema. Talos then waits in maintenance mode. The qcow2 does
+not boot on OCI.
 
 1. `./generate.sh`, with `NB_SETUP_KEY` set in cluster-secrets first.
 2. `talosctl apply-config --insecure -n <node IPv6> --file clusterconfig/controlplane.yaml`.
