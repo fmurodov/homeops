@@ -141,7 +141,7 @@ fix(container): update image ghcr.io/esphome/esphome ( 2025.12.4 ➔ 2025.12.5 )
 
 ### ❌ DON'T:
 
-1. **Don't edit generated files** - Never touch `talos/talos1018/clusterconfig/*`
+1. **Don't edit generated files** - Never touch `talos/*/clusterconfig/*`
 2. **Don't commit unencrypted secrets** - All secrets must use `.sops.yaml` suffix and be encrypted
 3. **Don't skip validation** - Always run validation, fix errors instead of bypassing
 4. **Don't hardcode values** - Use cluster-wide variables instead of IPs/domains
