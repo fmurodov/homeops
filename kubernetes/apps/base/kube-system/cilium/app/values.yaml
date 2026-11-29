@@ -1,0 +1,81 @@
+ipam:
+  mode: kubernetes
+
+l2announcements:
+  enabled: true
+
+kubeProxyReplacement: true
+
+# Cilium is what resolves ClusterIPs, so it cannot reach the API server through
+# the kubernetes ClusterIP that kubelet injects — on a rebooting node that
+# deadlocks and the agent never starts. KubePrism proxies to the control plane on
+# node-local loopback; it listens on IPv4 only, so the literal address is
+# required rather than "localhost".
+k8sServiceHost: 127.0.0.1
+k8sServicePort: 7445
+
+gatewayAPI:
+  enabled: true
+
+securityContext:
+  capabilities:
+    ciliumAgent:
+      - CHOWN
+      - KILL
+      - NET_ADMIN
+      - NET_RAW
+      - IPC_LOCK
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cleanCiliumState:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - SYS_RESOURCE
+
+# Talos already mounts cgroup2 at /sys/fs/cgroup; the auto-mount init
+# container would nsenter PID 1's namespaces to do it again
+cgroup:
+  autoMount:
+    enabled: false
+  hostRoot: /sys/fs/cgroup
+
+cni:
+  exclusive: false
+
+ipv4:
+  enabled: true
+ipv6:
+  enabled: true
+
+routingMode: native
+enableIPv4Masquerade: true
+
+prometheus:
+  enabled: true
+
+operator:
+  prometheus:
+    enabled: true
+
+hubble:
+  enabled: true
+  # The default "helm" method keeps reusing the existing Secrets, so the
+  # one-year certificates never renew and Hubble Relay fails once they expire.
+  # A CronJob regenerates them on the chart's schedule (every four months).
+  tls:
+    auto:
+      method: cronJob
+  relay:
+    enabled: true
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - icmp
+      - http

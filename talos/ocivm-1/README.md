@@ -39,7 +39,7 @@ not boot on OCI.
    `talosctl --talosconfig ~/.talos/ocivm-1 kubeconfig ~/.kube/ocivm-1`.
 4. Cilium and CoreDNS by hand once (no CNI, no DNS yet), with the `${...}`
    values from cluster-secrets filled in:
-   `helm install cilium cilium/cilium -n kube-system --version <helmrelease version> -f <values.yaml>`,
+   `helm install cilium cilium/cilium -n kube-system --version <helmrelease version> -f kubernetes/apps/base/kube-system/cilium/app/values.yaml -f kubernetes/apps/ocivm-1/kube-system/cilium/app/values.yaml`,
    then `kubectl kustomize kubernetes/apps/ocivm-1/kube-system/coredns/app | kubectl apply --server-side --field-manager=kustomize-controller -f -`.
 5. Flux: create the `sops-age` secret in `flux-system` from the ocivm-1 key,
    then `kubectl apply -k kubernetes/clusters/ocivm-1/flux-system`.

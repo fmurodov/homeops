@@ -17,7 +17,6 @@ spec:
       version: 1.20.5
   interval: 1m0s
   install:
-    # Takes over the release installed by hand at bootstrap.
     skipCRDs: false
     remediation:
       retries: 3
@@ -25,6 +24,9 @@ spec:
     remediation:
       retries: 3
   valuesFrom:
+    - kind: ConfigMap
+      name: cilium-values-base
+      valuesKey: values.yaml
     - kind: ConfigMap
       name: cilium-values
       valuesKey: values.yaml
