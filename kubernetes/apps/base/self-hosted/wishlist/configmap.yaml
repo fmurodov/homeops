@@ -14,8 +14,8 @@ data:
         admin off
 
         servers {
-            # Gateway proxies now come from the GUA pod range too (homeops-project#113).
-            trusted_proxies static private_ranges ${IPV6_PREFIX_GUA}:100::/56
+            # Gateway proxies outside private ranges, e.g. talos1018's GUA pod range.
+            trusted_proxies static private_ranges {$TRUSTED_PROXIES}
             client_ip_headers Cf-Connecting-Ip
         }
     }

@@ -114,6 +114,8 @@ spec:
               value: "EUR"
             - name: HOST
               value: "::"
+            - name: TRUSTED_PROXIES
+              value: ""
           startupProbe:
             tcpSocket:
               port: http
