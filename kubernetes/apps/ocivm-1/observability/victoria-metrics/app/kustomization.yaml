@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: observability
 resources:
-  - ./helmrepository.yaml
+  - ../../../../base/observability/victoria-metrics
   - ./pvc.yaml
-  - ./helmrelease.yaml
+patches:
+  - path: ./helmrelease-patch.yaml

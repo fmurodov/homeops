@@ -1,0 +1,85 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics
+spec:
+  values:
+    server:
+      extraVolumes:
+        - name: ha-token
+          secret:
+            secretName: ha-token-secret
+      extraVolumeMounts:
+        - name: ha-token
+          mountPath: /etc/ha-token
+          readOnly: true
+      scrape:
+        extraScrapeConfigs:
+          - job_name: longhorn
+            kubernetes_sd_configs:
+              - role: endpoints
+                namespaces:
+                  names:
+                    - longhorn-system
+            relabel_configs:
+              - source_labels:
+                  - __meta_kubernetes_service_name
+                  - __meta_kubernetes_endpoint_port_name
+                action: keep
+                regex: longhorn-backend;manager
+
+          # Job name is hardcoded in the dashboard.
+          - job_name: ultrafeeder
+            metrics_path: /metrics
+            kubernetes_sd_configs:
+              - role: endpoints
+                namespaces:
+                  names:
+                    - adsb
+            relabel_configs:
+              - source_labels:
+                  - __meta_kubernetes_service_name
+                  - __meta_kubernetes_endpoint_port_name
+                action: keep
+                regex: readsb;http
+
+          # Job name is hardcoded in dashboard 11313; data refreshes every 60s.
+          - job_name: unpoller
+            scrape_interval: 60s
+            kubernetes_sd_configs:
+              - role: endpoints
+                namespaces:
+                  names:
+                    - observability
+            relabel_configs:
+              - source_labels:
+                  - __meta_kubernetes_service_name
+                  - __meta_kubernetes_endpoint_port_name
+                action: keep
+                regex: unpoller;metrics
+
+          # ~1MB response, so half the global rate.
+          - job_name: home-assistant
+            metrics_path: /api/prometheus
+            scrape_interval: 60s
+            authorization:
+              credentials_file: /etc/ha-token/token
+            static_configs:
+              - targets:
+                  - home-assistant.home-automation.svc.cluster.local:8123
+
+          - job_name: blackbox-http
+            metrics_path: /probe
+            params:
+              module: [http_2xx]
+            static_configs:
+              - targets:
+                  - https://ocivm-1.${DOMAIN}/
+            relabel_configs:
+              - source_labels: [__address__]
+                target_label: __param_target
+              - source_labels: [__param_target]
+                target_label: instance
+              - target_label: __address__
+                replacement: blackbox-exporter:9115

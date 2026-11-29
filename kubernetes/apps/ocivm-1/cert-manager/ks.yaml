@@ -14,7 +14,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/ocivm-1/cert-manager/app
+  path: ./kubernetes/apps/base/cert-manager/app
   prune: true
   wait: true
 ---
