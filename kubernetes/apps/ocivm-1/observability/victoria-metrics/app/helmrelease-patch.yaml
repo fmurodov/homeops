@@ -1,0 +1,50 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics
+spec:
+  values:
+    server:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          memory: 2Gi
+      scrape:
+        extraScrapeConfigs:
+          - job_name: blackbox-http
+            metrics_path: /probe
+            params:
+              module: [http_2xx]
+            static_configs:
+              - targets:
+                  - https://hass.${DOMAIN}/manifest.json
+                  - https://wishlist.${DOMAIN}/manifest.webmanifest
+                  - https://pid.${DOMAIN}/.well-known/openid-configuration
+                  - https://ip.${DOMAIN}/all.json
+                  - https://recipe.${DOMAIN}/api/app/about
+                  - https://n8n-webhook.${DOMAIN}/healthz
+            relabel_configs:
+              - source_labels: [__address__]
+                target_label: __param_target
+              - source_labels: [__param_target]
+                target_label: instance
+              - target_label: __address__
+                replacement: blackbox-exporter:9115
+
+          - job_name: blackbox-dns
+            metrics_path: /probe
+            params:
+              module: [dns_tj_ns]
+            static_configs:
+              - targets:
+                  - tj.cctld.authdns.ripe.net
+            relabel_configs:
+              - source_labels: [__address__]
+                target_label: __param_target
+              - source_labels: [__param_target]
+                target_label: instance
+              - target_label: __address__
+                replacement: blackbox-exporter:9115
