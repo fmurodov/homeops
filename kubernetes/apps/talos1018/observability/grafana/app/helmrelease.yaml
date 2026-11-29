@@ -8,6 +8,7 @@ spec:
   chart:
     spec:
       chart: grafana
+      version: 10.5.15
       sourceRef:
         kind: HelmRepository
         name: grafana
@@ -23,19 +24,16 @@ spec:
       limits:
         memory: 512Mi
 
-    # Admin credentials — "breaking glass" password login
     admin:
       existingSecret: grafana-secret
       userKey: admin-user
       passwordKey: admin-password
 
-    # Persistence via pre-created PVC
     persistence:
       enabled: true
       existingClaim: grafana-data
 
-    # OIDC secrets injected as env vars; referenced in grafana.ini via $${...} escaping.
-    # Flux postBuild converts $${ → ${, then Grafana resolves ${VAR} from the pod env at runtime.
+    # $${VAR} in grafana.ini: Flux leaves ${VAR} for Grafana to read from env.
     envValueFrom:
       GF_OIDC_CLIENT_ID:
         secretKeyRef:
@@ -65,12 +63,10 @@ spec:
         groups_attribute_path: groups
         role_attribute_path: contains(groups[*], 'grafana-admin') && 'Admin' || 'Viewer'
 
-    # Grafana plugins
     plugins:
       - victoriametrics-logs-datasource
       - grafana-clickhouse-datasource
 
-    # Datasources
     datasources:
       datasources.yaml:
         apiVersion: 1
@@ -86,8 +82,7 @@ spec:
             url: http://victoria-logs-victoria-logs-single-server:9428
             jsonData:
               maxLines: 1000
-          # Akvorado's flow store, through a read-only ClickHouse user.
-          # Raw `flows` keeps ports and addresses; the flows_* rollups drop them.
+          # Read-only ClickHouse user.
           - name: Akvorado
             uid: akvorado
             type: grafana-clickhouse-datasource
@@ -102,17 +97,13 @@ spec:
             url: http://alertmanager:9093
             jsonData:
               implementation: prometheus
-          # Read-only rules source: vmalert serves the Prometheus /api/v1/rules
-          # API (the VictoriaMetrics TSDB does not), so Grafana's Alerting → Alert
-          # rules page and the Alert list panel can display the vmalert rules.
-          # Not for querying — use VictoriaMetrics for that.
+          # Only for showing vmalert's rules in Grafana; query VictoriaMetrics.
           - name: vmalert
             type: prometheus
             url: http://vmalert-victoria-metrics-alert-server:8880
             jsonData:
               manageAlerts: true
 
-    # Dashboards
     dashboardProviders:
       dashboardproviders.yaml:
         apiVersion: 1
@@ -259,12 +250,7 @@ spec:
           datasource:
             - name: DS_PROMETHEUS
               value: VictoriaMetrics
-        # Pulled from upstream rather than grafana.com: the only Flux2 entry
-        # there (16714) is still at revision 1 and predates gotk_resource_info.
-        # Pinned to a commit so a pod restart cannot change the dashboard.
-        # Both carry a DS_PROMETHEUS *template variable* rather than a
-        # __inputs block, so the chart's datasource: override does not apply —
-        # they fall back to the default datasource, VictoriaMetrics.
+        # grafana.com's Flux dashboard (16714) is outdated; pinned upstream commit.
         flux-cluster:
           url: https://raw.githubusercontent.com/fluxcd/flux2-monitoring-example/14129216b7e43db91c49bf0cd6b588360e4aa953/monitoring/configs/dashboards/cluster.json
         flux-control-plane:
