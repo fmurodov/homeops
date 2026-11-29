@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudflared
+resources:
+  - ../../../talos1018/cloudflared/app/base
+  - configmap.yaml
+  - cloudflared-secret.sops.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: cloudflared
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  # One node: a PDB would block every drain.
+  - target:
+      kind: PodDisruptionBudget
+      name: cloudflared
+    patch: |
+      $patch: delete
+      apiVersion: policy/v1
+      kind: PodDisruptionBudget
+      metadata:
+        name: cloudflared
