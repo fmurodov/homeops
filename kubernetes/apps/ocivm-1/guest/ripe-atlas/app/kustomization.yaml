@@ -5,7 +5,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ../../../../talos1018/guest/ripe-atlas/app
+  - ../../../../base/guest/ripe-atlas
 patches:
   - target:
       kind: PersistentVolumeClaim

@@ -8,6 +8,7 @@ clusters/<cluster>/
 apps/<cluster>/<category>/<app>/
 ├── ks.yaml               # Flux Kustomization: path, dependsOn, decryption
 └── app/                  # manifests, kustomization.yaml sets the namespace
+apps/base/<category>/<app>/ # shared by both clusters; ks.yaml points here or at an app/ overlay
 components/               # cluster secrets (common = talos1018, ocivm-1) and shared components
 ```
 

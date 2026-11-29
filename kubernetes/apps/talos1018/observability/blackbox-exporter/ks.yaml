@@ -16,7 +16,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/observability/blackbox-exporter/app
+  path: ./kubernetes/apps/base/observability/blackbox-exporter
   prune: true
   wait: true
   postBuild:

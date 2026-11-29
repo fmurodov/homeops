@@ -13,7 +13,7 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  path: "./kubernetes/apps/talos1018/network/ifconfig/app"
+  path: ./kubernetes/apps/base/network/ifconfig
   prune: true
   wait: true
   postBuild:

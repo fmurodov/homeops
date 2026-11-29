@@ -14,7 +14,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/observability/kube-state-metrics/app
+  path: ./kubernetes/apps/base/observability/kube-state-metrics
   prune: true
   wait: true
   postBuild:

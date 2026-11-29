@@ -15,7 +15,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/guest/ripe-atlas/app
+  path: ./kubernetes/apps/base/guest/ripe-atlas
   prune: true
   wait: true
   postBuild:
