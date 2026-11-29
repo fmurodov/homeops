@@ -6,8 +6,6 @@
 
 GitOps for two Talos Linux Kubernetes clusters, deployed by Flux CD.
 
-![Cluster Photo](docs/images/cluster-photo.jpeg)
-
 | Cluster | Where | Nodes |
 |---|---|---|
 | `talos1018` | home | 3 control-plane nodes, dual-stack, IPv6-primary |
@@ -31,3 +29,5 @@ docs/                     # Runbooks
 See [kubernetes/README.md](kubernetes/README.md), [talos/talos1018/README.md](talos/talos1018/README.md) and [talos/ocivm-1/README.md](talos/ocivm-1/README.md).
 
 Validate before committing: `./scripts/validate.sh` (or `cp scripts/pre-commit .git/hooks/`).
+
+<img src="docs/images/cluster-photo.jpeg" alt="talos1018 nodes" width="400">

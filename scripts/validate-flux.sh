@@ -116,6 +116,23 @@ fi
 rm -f "$DUPES_FILE"
 echo "✅ No duplicate resources found"
 
+# A fresh cluster needs every Flux Kustomization's path and dependsOn to resolve.
+echo "INFO - Checking Flux Kustomization paths and dependsOn"
+for apps in ./apps/*/; do
+  [[ "$apps" == ./apps/base/ ]] && continue
+  rendered="$(kustomize build "$apps" "${kustomize_flags[@]}")"
+  names="$(yq e -N 'select(.kind == "Kustomization" and .apiVersion == "kustomize.toolkit.fluxcd.io/*") | .metadata.name' - <<< "$rendered")"
+  missing=0
+  while read -r path; do
+    [[ -d "$REPO_ROOT/$path" ]] || { echo "❌ ${apps}: path $path does not exist"; missing=1; }
+  done < <(yq e -N 'select(.kind == "Kustomization" and .apiVersion == "kustomize.toolkit.fluxcd.io/*") | .spec.path' - <<< "$rendered")
+  while read -r dep; do
+    [[ -z "$dep" ]] || grep -qx "$dep" <<< "$names" || { echo "❌ ${apps}: dependsOn $dep has no Kustomization"; missing=1; }
+  done < <(yq e -N 'select(.kind == "Kustomization" and .apiVersion == "kustomize.toolkit.fluxcd.io/*") | .spec.dependsOn[].name' - <<< "$rendered" | sort -u)
+  [[ $missing == 0 ]] || exit 1
+done
+echo "✅ Kustomization paths and dependsOn resolve"
+
 echo ""
 echo "✅ All Flux/Kubernetes manifests are valid!"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
