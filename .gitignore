@@ -9,6 +9,7 @@ talosconfig
 secrets.yaml
 *.secret
 *.secrets
+talos/*/clusterconfig/
 
 # Kubernetes
 kubeconfig
