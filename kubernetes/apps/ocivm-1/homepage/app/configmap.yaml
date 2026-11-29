@@ -6,45 +6,27 @@ metadata:
   name: homepage
   namespace: homepage
 data:
-  bookmarks.yaml: |
-    - IaC:
-      - HomeOps:
-        - icon: sh-github.svg
-          description: HomeOps repo
-          href: https://github.com/fmurodov/homeops
-      - fmurodov-tf:
-        - icon: sh-gitlab.svg
-          description: OpenTofu pipeline
-          href: https://gitlab.com/fmurodov/fmurodov-tf
-    - Cloud:
-      - Oracle Cloud:
-        - icon: sh-oracle-cloud.svg
-          description: OCI console
-          href: https://cloud.oracle.com
-      - Cloudflare:
-        - icon: sh-cloudflare.svg
-          description: DNS and zone settings
-          href: https://dash.cloudflare.com
-      - NetBird:
-        - icon: sh-netbird.svg
-          description: Peers and routes
-          href: https://app.netbird.io
-      - Talos Factory:
-        - icon: talos.svg
-          description: Image schematics
-          href: https://factory.talos.dev
   services.yaml: |
     []
   settings.yaml: |
     title: ocivm-1
     layout:
+      Apps:
+        style: row
+        columns: 4
       Observability:
         style: row
         columns: 4
       Network:
         style: row
-        columns: 3
-      Apps:
+        columns: 4
+      Homepages:
+        style: row
+        columns: 2
+      IaC:
+        style: row
+        columns: 4
+      Cloud:
         style: row
         columns: 4
   widgets.yaml: |

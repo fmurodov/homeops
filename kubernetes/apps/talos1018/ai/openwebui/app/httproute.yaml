@@ -6,7 +6,7 @@ metadata:
   name: openwebui
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: AI
+    gethomepage.dev/group: Apps
     gethomepage.dev/icon: sh-open-webui
     gethomepage.dev/name: Open WebUI
     gethomepage.dev/app: openwebui
