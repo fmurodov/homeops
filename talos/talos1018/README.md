@@ -1,6 +1,6 @@
 # Talos Kubernetes Cluster (talos1018)
 
-This directory contains the Talos configuration for the `talos1018` Kubernetes cluster, managed with plain **talosctl**.
+Talos config for `talos1018`: 3 control-plane nodes (`fd6d:cefe:ddc3:5:10:18:6:91-93`, VIP `::90`), plain talosctl.
 
 ```
 talos1018/
@@ -18,39 +18,10 @@ workload isolation stays off (Longhorn v1 needs the host `iscsid`), control-plan
 taint (all nodes are control planes), anonymous API auth is limited to the health endpoints, there is no Flannel, and the installer
 targets `/dev/nvme0n1`.
 
-## Prerequisites
+## Install
 
-- talosctl
-- kubectl
-- helm
-- sops + age key
-- 3 control-plane nodes (fd6d:cefe:ddc3:5:10:18:6:91-93)
-- Control-plane VIP: fd6d:cefe:ddc3:5:10:18:6:90
-
-## Installation Steps
-
-### Generate Talos configs
-
-```bash
-./generate.sh
-```
-
-This decrypts `secrets.sops.yaml` and writes `clusterconfig/`.
-These files are **generated** and should not be edited manually.
-
-A new cluster needs a secrets bundle first:
-
-```bash
-talosctl gen secrets -o secrets.sops.yaml
-```
-
-```bash
-sops --encrypt --in-place secrets.sops.yaml
-```
-
-### Apply Configurations to Nodes
-
-Apply the generated configurations to each control plane node:
+`./generate.sh` decrypts `secrets.sops.yaml` and writes `clusterconfig/`. A new cluster first needs
+`talosctl gen secrets -o secrets.sops.yaml && sops --encrypt --in-place secrets.sops.yaml`.
 
 ```bash
 talosctl apply-config --insecure -n 10.18.6.91 --file clusterconfig/talos1018-talos-1018-1.yaml
@@ -58,50 +29,23 @@ talosctl apply-config --insecure -n 10.18.6.92 --file clusterconfig/talos1018-ta
 talosctl apply-config --insecure -n 10.18.6.93 --file clusterconfig/talos1018-talos-1018-3.yaml
 ```
 
-### Bootstrap the Cluster
-
-Run this **once**, on a single control-plane node:
-
 ```bash
-talosctl bootstrap -n fd6d:cefe:ddc3:5:10:18:6:91
-```
-
-### Get kubeconfig
-
-```bash
+talosctl bootstrap -n fd6d:cefe:ddc3:5:10:18:6:91   # once, one node
 talosctl kubeconfig --nodes fd6d:cefe:ddc3:5:10:18:6:90
 ```
 
-### Network Configuration with Cilium
+Cilium and CoreDNS go in by hand, before Flux. Flux's `${IPV6_PREFIX_GUA}` substitution isn't running yet, so
+fill it in first:
 
-> **⚠️ IMPORTANT - Bootstrap Preparation**
->
-> The Cilium values and config files use variable substitution (`${IPV6_PREFIX_GUA}`) which only works after Flux is running.
-> For the initial bootstrap, you need to temporarily replace these variables with actual values.
->
-> Before proceeding, run this command to substitute the variables:
->
-> ```bash
-> # Decrypt cluster-secrets to get the actual values
-> sops -d ../../kubernetes/components/common/cluster-secrets.sops.yaml > /tmp/cluster-secrets.yaml
-> 
-> # Extract IPv6 prefix
-> IPV6_PREFIX_GUA=$(grep IPV6_PREFIX_GUA /tmp/cluster-secrets.yaml | awk '{print $2}')
-> 
-> # Temporarily replace variables in values.yaml (pod native routing CIDR) and external-pool.yaml
-> sed "s/\${IPV6_PREFIX_GUA}/$IPV6_PREFIX_GUA/g" \
->     ../../kubernetes/apps/talos1018/kube-system/cilium/app/values.yaml > /tmp/cilium-values.yaml
-> sed "s/\${IPV6_PREFIX_GUA}/$IPV6_PREFIX_GUA/g" \
->     ../../kubernetes/apps/talos1018/kube-system/cilium/config/external-pool.yaml > /tmp/external-pool.yaml
-> 
-> # Clean up
-> rm /tmp/cluster-secrets.yaml
-> ```
->
-> After Flux takes over, these variables will be substituted automatically.
+```bash
+IPV6_PREFIX_GUA=$(sops -d ../../kubernetes/components/common/cluster-secrets.sops.yaml | grep IPV6_PREFIX_GUA | awk '{print $2}')
+sed "s/\${IPV6_PREFIX_GUA}/$IPV6_PREFIX_GUA/g" \
+    ../../kubernetes/apps/talos1018/kube-system/cilium/app/values.yaml > /tmp/cilium-values.yaml
+sed "s/\${IPV6_PREFIX_GUA}/$IPV6_PREFIX_GUA/g" \
+    ../../kubernetes/apps/talos1018/kube-system/cilium/config/external-pool.yaml > /tmp/external-pool.yaml
+```
 
-Install Cilium using Helm (required before Flux can operate), with the version
-pinned in `../../kubernetes/apps/base/kube-system/cilium/app/helmrelease.yaml`:
+Cilium, with the version from `../../kubernetes/apps/base/kube-system/cilium/app/helmrelease.yaml`:
 
 ```bash
 helm repo add cilium https://helm.cilium.io/
@@ -114,54 +58,27 @@ helm install cilium cilium/cilium \
     --create-namespace
 ```
 
-Apply the Cilium L2 configuration (using the processed external-pool.yaml):
+Its L2 policy and pools:
 
 ```bash
 kubectl create -f ../../kubernetes/apps/talos1018/kube-system/cilium/config/l2-announcement-policy.yaml
 kubectl create -f ../../kubernetes/apps/talos1018/kube-system/cilium/config/internal-pool.yaml
-kubectl create -f /tmp/external-pool.yaml  # Use the processed file with actual values
+kubectl create -f /tmp/external-pool.yaml
 ```
 
-Talos renders no CoreDNS here (`patches/controlplane.yaml`), so apply Flux's copy once; Flux needs DNS to reach GitHub:
+CoreDNS (Talos's is disabled in `patches/controlplane.yaml`; Flux needs DNS to reach GitHub):
 
 ```bash
 kubectl kustomize ../../kubernetes/apps/base/kube-system/coredns | \
     kubectl apply --server-side --field-manager=kustomize-controller -f -
 ```
 
-Flux then takes over Cilium and CoreDNS without disruption.
+Then bootstrap Flux (`kubernetes/README.md`); it adopts Cilium and CoreDNS without disruption.
 
-## Verification
+## Changing config
 
-To verify the cluster is running correctly:
-
-```bash
-kubectl get nodes
-kubectl -n kube-system get pods
-```
-
-## Updating Talos configuration
-
-1. Edit the files in `patches/`
-2. Regenerate configs:
-
-```bash
-./generate.sh
-```
-
-3. Check what changes on a node before applying:
-
-```bash
-talosctl apply-config -n fd6d:cefe:ddc3:5:10:18:6:91 --file clusterconfig/talos1018-talos-1018-1.yaml --dry-run
-```
-
-4. Apply the generated configurations to each control plane node:
-
-```bash
-talosctl apply-config -n fd6d:cefe:ddc3:5:10:18:6:91 --file clusterconfig/talos1018-talos-1018-1.yaml
-talosctl apply-config -n fd6d:cefe:ddc3:5:10:18:6:92 --file clusterconfig/talos1018-talos-1018-2.yaml
-talosctl apply-config -n fd6d:cefe:ddc3:5:10:18:6:93 --file clusterconfig/talos1018-talos-1018-3.yaml
-```
+Edit `patches/`, run `./generate.sh`, then per node `talosctl apply-config -n <node> --file clusterconfig/talos1018-talos-1018-N.yaml --dry-run`,
+and apply without `--dry-run`.
 
 ## Host ingress firewall
 
@@ -249,13 +166,3 @@ replace the ID in `generate.sh` and in the upgrade command above.
 ## Cilium upgrade
 
 Bump the version in `kubernetes/apps/base/kube-system/cilium/app/helmrelease.yaml` (both clusters).
-
-## Maintenance
-
-For cluster maintenance, refer to the [Talos documentation](https://www.talos.dev/latest/introduction/what-is-talos/).
-
-## Notes
-- Secrets are stored in `secrets.sops.yaml`
-- CNI is set to `none` (installed later via Kubernetes tooling)
-- All control-plane nodes are schedulable
-- IPv4 + IPv6 dual-stack is enabled
