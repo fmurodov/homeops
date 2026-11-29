@@ -9,4 +9,5 @@ resources:
   - ./observability
   - ./guest
   - ./boinc
+  - ./dev-isolated
   - ./homepage/ks.yaml

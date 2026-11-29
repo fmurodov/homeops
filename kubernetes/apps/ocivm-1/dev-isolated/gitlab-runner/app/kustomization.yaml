@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../../talos1018/dev-isolated/gitlab-runner/app
+  - ./gitlab-runner-secret.sops.yaml
+patches:
+  - patch: |
+      $patch: delete
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: gitlab-runner-secret
+        namespace: dev-isolated
+  - target:
+      kind: Deployment
+      name: gitlab-runner
+    patch: |
+      - op: replace
+        path: /spec/template/spec/volumes/1/secret/secretName
+        value: gitlab-runner-secret-ocivm-1
