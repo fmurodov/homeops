@@ -15,6 +15,12 @@ patches:
       - op: replace
         path: /spec/replicas
         value: 1
+      # Without this, QUIC to the edge gets no answer from OCI over IPv6.
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: QUIC_GO_DISABLE_GSO
+          value: "true"
   # One node: a PDB would block every drain.
   - target:
       kind: PodDisruptionBudget
