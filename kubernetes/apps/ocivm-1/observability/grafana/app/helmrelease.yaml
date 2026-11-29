@@ -32,6 +32,9 @@ spec:
     persistence:
       enabled: true
       existingClaim: grafana-data
+    # local-path applies no fsGroup, so the chown can't enter Grafana's 472-owned dirs.
+    initChownData:
+      enabled: false
 
     grafana.ini:
       server:
