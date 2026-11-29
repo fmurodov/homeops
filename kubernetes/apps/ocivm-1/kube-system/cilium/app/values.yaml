@@ -1,5 +1,4 @@
-# Single node on OCI. Differences from talos1018: IPv6 primary, pods on ULAs
-# with masquerade (OCI routes no prefix to the VM), one operator.
+# Pods on ULAs with masquerade: OCI routes no prefix to the VM.
 ipam:
   mode: kubernetes
 
@@ -8,9 +7,9 @@ l2announcements:
 
 kubeProxyReplacement: true
 
-# wt0 is NetBird: the internal gateway's address is reached through it.
+# wt0: NetBird, the internal gateway's route.
 devices:
-  - enp+
+  - eth+
   - wt+
 
 k8sServiceHost: 127.0.0.1

@@ -6,8 +6,8 @@ metadata:
   name: default-policy
 spec:
   serviceSelector:
-    matchLabels: {} # Match all LoadBalancer services
+    matchLabels: {}
   nodeSelector:
-    matchLabels: {} # All nodes can announce
+    matchLabels: {}
   externalIPs: true
   loadBalancerIPs: true

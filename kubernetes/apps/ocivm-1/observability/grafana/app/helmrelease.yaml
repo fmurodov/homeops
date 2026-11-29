@@ -8,6 +8,7 @@ spec:
   chart:
     spec:
       chart: grafana
+      version: 10.5.15
       sourceRef:
         kind: HelmRepository
         name: grafana
@@ -23,13 +24,11 @@ spec:
       limits:
         memory: 512Mi
 
-    # Password login only; no SSO on this cluster
     admin:
       existingSecret: grafana-secret
       userKey: admin-user
       passwordKey: admin-password
 
-    # Persistence via pre-created PVC
     persistence:
       enabled: true
       existingClaim: grafana-data
@@ -38,7 +37,6 @@ spec:
       server:
         root_url: https://grafana.${CLUSTER_DOMAIN}
 
-    # Datasources
     datasources:
       datasources.yaml:
         apiVersion: 1
@@ -50,7 +48,6 @@ spec:
             jsonData:
               timeInterval: "30s"
 
-    # Dashboards
     dashboardProviders:
       dashboardproviders.yaml:
         apiVersion: 1
@@ -72,7 +69,6 @@ spec:
             editable: true
             options:
               path: /var/lib/grafana/dashboards/custom
-    # Dashboards kept in git (from the old ocivm-1 repo)
     dashboardsConfigMaps:
       custom: grafana-dashboards-custom
     dashboards:
@@ -123,12 +119,7 @@ spec:
           datasource:
             - name: DS_PROMETHEUS
               value: VictoriaMetrics
-        # Pulled from upstream rather than grafana.com: the only Flux2 entry
-        # there (16714) is still at revision 1 and predates gotk_resource_info.
-        # Pinned to a commit so a pod restart cannot change the dashboard.
-        # Both carry a DS_PROMETHEUS *template variable* rather than a
-        # __inputs block, so the chart's datasource: override does not apply —
-        # they fall back to the default datasource, VictoriaMetrics.
+        # grafana.com's Flux dashboard (16714) is outdated; pinned upstream commit.
         flux-cluster:
           url: https://raw.githubusercontent.com/fluxcd/flux2-monitoring-example/14129216b7e43db91c49bf0cd6b588360e4aa953/monitoring/configs/dashboards/cluster.json
         flux-control-plane:
