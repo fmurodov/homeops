@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../talos1018/dev-isolated
+patches:
+  - target:
+      kind: Kustomization
+      name: gitlab-runner
+    patch: |
+      - op: replace
+        path: /spec/path
+        value: ./kubernetes/apps/ocivm-1/dev-isolated/gitlab-runner/app
+  - target:
+      kind: CiliumNetworkPolicy
+      name: dev-isolated-allow-internet
+    patch: |
+      - op: replace
+        path: /spec/egress/2/toCIDRSet/0/except/3
+        value: "${OCI_IPV6_PREFIX}::/64"
+  - target:
+      kind: ResourceQuota
+      name: dev-isolated
+    patch: |
+      - op: replace
+        path: /spec/hard/limits.memory
+        value: 6Gi
