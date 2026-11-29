@@ -1,0 +1,19 @@
+---
+groups:
+  - name: coredns
+    rules:
+      - alert: CoreDNSDown
+        expr: 'up{job="coredns"} == 0'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CoreDNS instance {{ $labels.instance }} is down"
+
+      - alert: CoreDNSHighServfail
+        expr: 'sum(rate(coredns_dns_responses_total{rcode="SERVFAIL"}[5m])) / sum(rate(coredns_dns_responses_total[5m])) > 0.05'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CoreDNS SERVFAIL rate above 5%"

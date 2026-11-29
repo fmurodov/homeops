@@ -1,0 +1,27 @@
+---
+groups:
+  - name: storage
+    rules:
+      - alert: KubePersistentVolumeFillingUp
+        expr: 'kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.10'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has less than 10% free"
+
+      - alert: KubePersistentVolumeCritical
+        expr: 'kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.03'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has less than 3% free"
+
+      - alert: KubePVCPending
+        expr: 'kube_persistentvolumeclaim_status_phase{phase="Pending"} == 1'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is stuck Pending"

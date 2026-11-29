@@ -1,0 +1,126 @@
+---
+groups:
+  - name: longhorn
+    rules:
+      # Follows Longhorn's example rules. Only this one sees a thin volume full
+      # at the Longhorn layer while the filesystem still looks fine.
+      - alert: LonghornVolumeActualSpaceUsedWarning
+        expr: '(longhorn_volume_actual_size_bytes / longhorn_volume_capacity_bytes) * 100 > 90'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The actual used space of Longhorn volume is over 90% of the capacity."
+          description: "The actual space used by Longhorn volume {{ $labels.volume }} on {{ $labels.node }} is at {{ $value }}% capacity for more than 5 minutes."
+
+      - alert: LonghornVolumeStatusCritical
+        expr: 'longhorn_volume_robustness == 3'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Longhorn volume {{ $labels.volume }} is Fault"
+          description: "Longhorn volume {{ $labels.volume }} on {{ $labels.node }} is Fault for more than 2 minutes."
+
+      - alert: LonghornVolumeStatusWarning
+        expr: 'longhorn_volume_robustness == 2'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Longhorn volume {{ $labels.volume }} is Degraded"
+          description: "Longhorn volume {{ $labels.volume }} on {{ $labels.node }} is Degraded for more than 5 minutes."
+
+      - alert: LonghornNodeStorageWarning
+        expr: '(longhorn_node_storage_usage_bytes / longhorn_node_storage_capacity_bytes) * 100 > 70'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The used storage of node is over 70% of the capacity."
+          description: "The used storage of node {{ $labels.node }} is at {{ $value }}% capacity for more than 5 minutes."
+
+      - alert: LonghornDiskStorageWarning
+        expr: '(longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes) * 100 > 70'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The used storage of disk is over 70% of the capacity."
+          description: "The used storage of disk {{ $labels.disk }} on node {{ $labels.node }} is at {{ $value }}% capacity for more than 5 minutes."
+
+      - alert: LonghornNodeDown
+        expr: '(avg(longhorn_node_count_total) or on() vector(0)) - (count(longhorn_node_status{condition="ready"} == 1) or on() vector(0)) > 0'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Longhorn nodes is offline"
+          description: "There are {{ $value }} Longhorn nodes which have been offline for more than 5 minutes."
+
+      - alert: LonghornInstanceManagerCPUUsageWarning
+        expr: '(longhorn_instance_manager_cpu_usage_millicpu / longhorn_instance_manager_cpu_requests_millicpu) * 100 > 300'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Longhorn instance manager {{ $labels.instance_manager }} on {{ $labels.node }} has CPU Usage / CPU request is over 300%."
+          description: "Longhorn instance manager {{ $labels.instance_manager }} on {{ $labels.node }} has CPU Usage / CPU request is {{ $value }}% for more than 5 minutes."
+
+      - alert: LonghornNodeCPUUsageWarning
+        expr: '(longhorn_node_cpu_usage_millicpu / longhorn_node_cpu_capacity_millicpu) * 100 > 90'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Longhorn node {{ $labels.node }} experiences high CPU pressure for more than 5m."
+          description: "Longhorn node {{ $labels.node }} has CPU Usage / CPU capacity is {{ $value }}% for more than 5 minutes."
+
+      # The daily-backup recurring job runs to completion before its
+      # CronJob records success, so last-success time is a heartbeat for
+      # "backups finished shipping to B2". 26h ≈ one daily cycle + grace.
+      - alert: LonghornBackupStale
+        expr: 'time() - max(kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="daily-backup"}) > 26 * 3600'
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Longhorn daily backup has not completed successfully in over 26h"
+
+      # max() yields nothing when the series is gone, so the staleness
+      # rule above can't fire if the CronJob is deleted or KSM stops
+      # scraping. absent() catches that full disappearance.
+      - alert: LonghornBackupAbsent
+        expr: 'absent(kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="daily-backup"})'
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "Longhorn daily backup heartbeat is missing (CronJob or kube-state-metrics gone)"
+
+      # talos-backup exits non-zero unless the encrypted snapshot
+      # reached B2, so last-success time is the etcd backup heartbeat.
+      - alert: EtcdBackupStale
+        expr: 'time() - max(kube_cronjob_status_last_successful_time{namespace="system-upgrade", cronjob="talos-backup"}) > 26 * 3600'
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: "etcd snapshot has not reached B2 in over 26h"
+
+      - alert: EtcdBackupAbsent
+        expr: 'absent(kube_cronjob_status_last_successful_time{namespace="system-upgrade", cronjob="talos-backup"})'
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "etcd backup heartbeat is missing (CronJob or kube-state-metrics gone)"
+
+      # State 4 = Error in Longhorn's backup exporter.
+      - alert: LonghornBackupFailed
+        expr: 'longhorn_backup_state == 4'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Longhorn backup {{ $labels.backup }} for volume {{ $labels.volume }} is in Error state"

@@ -1,0 +1,35 @@
+---
+groups:
+  - name: observability
+    rules:
+      - alert: TargetDown
+        expr: 'up{job=~"kubernetes-api-server|kubernetes-kubelet|kube-state-metrics|node-exporter|longhorn|home-assistant"} == 0'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Scrape target {{ $labels.job }} / {{ $labels.instance }} is down"
+
+      - alert: VMLowDiskSpace
+        expr: 'vm_free_disk_space_bytes < 2e9'
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VictoriaMetrics has less than 2GB free disk on {{ $labels.instance }}"
+
+      - alert: AlertmanagerNotificationsFailing
+        expr: 'rate(alertmanager_notifications_failed_total[10m]) > 0'
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alertmanager is failing to deliver notifications ({{ $labels.integration }})"
+
+      - alert: FluentBitOutputErrors
+        expr: 'rate(fluentbit_output_errors_total[10m]) > 0'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "fluent-bit is failing to ship logs"

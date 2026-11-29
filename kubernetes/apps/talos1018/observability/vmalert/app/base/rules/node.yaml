@@ -1,0 +1,71 @@
+---
+groups:
+  - name: node
+    rules:
+      # Sourced from kube-state-metrics (a healthy node), so it fires
+      # reliably even when the down node itself can't be scraped.
+      - alert: NodeDown
+        expr: 'kube_node_status_condition{condition="Ready",status="true"} == 0'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node {{ $labels.node }} is NotReady"
+
+      - alert: NodeHighCPU
+        expr: '1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.85'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} CPU usage above 85%"
+
+      - alert: NodeHighMemory
+        expr: '(node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.85'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} memory usage above 85%"
+
+      - alert: NodeDiskSpaceLow
+        expr: '(node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} - node_filesystem_free_bytes{fstype!~"tmpfs|overlay"}) / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} > 0.85'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} disk {{ $labels.mountpoint }} usage above 85%"
+
+      # Extrapolate free space; fires if a filesystem trends to full within 24h.
+      # Below 25% free only: one big image pull on /var otherwise extrapolates to full.
+      - alert: NodeDiskWillFillIn24h
+        expr: 'predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}[6h], 24 * 3600) < 0 and node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} < 0.25'
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} disk {{ $labels.mountpoint }} predicted to fill within 24h"
+
+      - alert: NodeInodesLow
+        expr: 'node_filesystem_files_free{fstype!~"tmpfs|overlay"} / node_filesystem_files{fstype!~"tmpfs|overlay"} < 0.10'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} inodes on {{ $labels.mountpoint }} below 10%"
+
+      - alert: NodeHighLoad
+        expr: 'node_load15 / count by (instance) (node_cpu_seconds_total{mode="idle"}) > 2'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} 15m load is more than 2x core count"
+
+      - alert: NodeClockSkew
+        expr: 'abs(node_timex_offset_seconds) > 0.05'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} clock is skewed by more than 50ms"

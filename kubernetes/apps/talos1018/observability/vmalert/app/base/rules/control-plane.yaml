@@ -1,0 +1,61 @@
+---
+groups:
+  - name: control-plane
+    rules:
+      - alert: EtcdNoLeader
+        expr: 'etcd_server_has_leader == 0'
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "etcd member {{ $labels.instance }} has no leader"
+
+      - alert: EtcdHighLeaderChanges
+        expr: 'increase(etcd_server_leader_changes_seen_total[15m]) > 3'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "etcd has had more than 3 leader changes in 15m"
+
+      - alert: EtcdHighFsyncLatency
+        expr: 'histogram_quantile(0.99, sum by (instance, le) (rate(etcd_disk_wal_fsync_duration_seconds_bucket[5m]))) > 0.5'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "etcd WAL fsync p99 latency on {{ $labels.instance }} above 500ms"
+
+      - alert: EtcdHighCommitLatency
+        expr: 'histogram_quantile(0.99, sum by (instance, le) (rate(etcd_disk_backend_commit_duration_seconds_bucket[5m]))) > 0.25'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "etcd backend commit p99 latency on {{ $labels.instance }} above 250ms"
+
+      - alert: KubeAPIServerHighErrorRate
+        expr: 'sum(rate(apiserver_request_total{job="kubernetes-api-server",code=~"5.."}[5m])) / sum(rate(apiserver_request_total{job="kubernetes-api-server"}[5m])) > 0.05'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API server 5xx error rate above 5%"
+
+      # sum()==0 fires only when every scraped instance is down (not a
+      # single node rebooting), and yields nothing when unscraped.
+      - alert: KubeSchedulerDown
+        expr: 'sum(up{job="kube-scheduler"}) == 0'
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "All kube-scheduler instances are down"
+
+      - alert: KubeControllerManagerDown
+        expr: 'sum(up{job="kube-controller-manager"}) == 0'
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "All kube-controller-manager instances are down"

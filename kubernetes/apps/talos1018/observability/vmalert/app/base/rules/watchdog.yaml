@@ -1,0 +1,11 @@
+---
+# Always firing; Alertmanager sends it to healthchecks.io, which alerts when it stops.
+groups:
+  - name: watchdog
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: "Alerting pipeline is alive"
