@@ -4,8 +4,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: homepage
-  labels:
-    app.kubernetes.io/name: homepage
+  namespace: homepage
 data:
   bookmarks.yaml: |
     - IaC:
@@ -50,10 +49,6 @@ data:
         - icon: talos.svg
           description: Image schematics
           href: https://factory.talos.dev
-  docker.yaml: ""
-  kubernetes.yaml: |
-    mode: cluster
-    gateway: true
   services.yaml: |
     - Apps:
       - Printer:
@@ -93,7 +88,6 @@ data:
           description: ADSB feeder map
           href: http://adsb-feeder.home.:8080
           icon: http://adsb-feeder.home.:8080/images/tar1090-favicon.png
-
   settings.yaml: |
     layout:
       Apps:
