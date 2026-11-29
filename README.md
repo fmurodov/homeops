@@ -4,81 +4,29 @@
 ![Alertmanager talos1018](https://healthchecks.io/b/2/d11b9303-5549-4751-9af4-50d1c8a8f018.svg)
 ![Alertmanager ocivm-1](https://healthchecks.io/b/2/e9144cdc-90d4-4a03-bfed-850a51921d94.svg)
 
-Infrastructure as Code repository for home infrastructure management.
+GitOps for two Talos Linux Kubernetes clusters, deployed by Flux CD.
 
 ![Cluster Photo](docs/images/cluster-photo.jpeg)
 
-## Repository Structure
+| Cluster | Where | Nodes |
+|---|---|---|
+| `talos1018` | home | 3 control-plane nodes, dual-stack, IPv6-primary |
+| `ocivm-1` | Oracle Cloud | 1 arm64 VM, IPv6-first |
 
 ```
-homeops/
-├── talos/              # Talos Kubernetes cluster configurations
-│   └── talos1018/      # Cluster-specific config and patches
-├── kubernetes/         # Flux CD GitOps manifests
-│   ├── apps/           # Everything: platform (Cilium, cert-manager, Longhorn) and apps
-│   │   └── talos1018/  # Cluster applications
-│   ├── clusters/       # Flux configurations
-│   │   └── talos1018/
-│   │       ├── flux-system/
-│   │       └── apps.yaml
-│   └── components/     # Shared Kustomize components
-├── scripts/            # Automation and validation scripts
-├── docs/               # Documentation and assets
-└── .github/            # CI/CD workflows
+talos/<cluster>/          # Talos patches + generate.sh (clusterconfig/ is generated)
+kubernetes/
+├── clusters/<cluster>/   # Flux entrypoint: flux-system, cluster-config, apps
+├── apps/<cluster>/       # Everything Flux deploys, by category: ks.yaml + app/
+└── components/           # Cluster secrets and shared Kustomize components
+scripts/                  # validate.sh (also the pre-commit hook)
+docs/                     # Runbooks
 ```
 
-## Projects
+- Platform: Cilium (native routing, LB IPAM, Gateway API), cert-manager, Longhorn on talos1018 (backups to B2), local-path on ocivm-1
+- Secrets: SOPS + age, one key per cluster
+- Updates: Renovate; CI validates every push
 
-### Talos1018 Cluster
+See [kubernetes/README.md](kubernetes/README.md), [talos/talos1018/README.md](talos/talos1018/README.md) and [talos/ocivm-1/README.md](talos/ocivm-1/README.md).
 
-A 3-node Kubernetes cluster running on Talos Linux. For detailed setup and configuration, see [talos/talos1018/README.md](talos/talos1018/README.md).
-
-- Control plane: 3 nodes
-- Network: Cilium CNI (native routing) with L2 announcements and Gateway API
-- Dual-stack, IPv6-primary (ULA `fd6d:cefe:ddc3:5:10:18:6:90-93`, IPv4 `10.18.6.90-93`)
-
-### Platform
-
-One Flux `apps` Kustomization applies everything; ordering is per-component `dependsOn`:
-
-- Gateway API CRDs, then Cilium CNI (native routing, L2 announcements, Gateway API for all HTTPRoutes) and cert-manager with Let's Encrypt
-- Longhorn storage with daily backups to Backblaze B2, after Cilium and cert-manager
-- Applications deploy in parallel; those with a Longhorn volume wait for Longhorn via `dependsOn`
-
-### Kubernetes GitOps
-
-GitOps with Flux CD. See [kubernetes/README.md](kubernetes/README.md) for details.
-
-- Continuous deployment via Flux CD
-- Secret management with SOPS + age
-- Automated validation via GitHub Actions
-
-## Prerequisites
-
-- `talosctl`
-- `kubectl`
-- `helm`
-- `flux` CLI
-- `sops` (for secret management)
-
-## Getting Started
-
-1. Clone the repository:
-```bash
-git clone https://github.com/fmurodov/homeops.git
-cd homeops
-```
-
-2. Navigate to the desired project directory and follow the project-specific README instructions.
-
-## Development
-
-### Git Pre-Commit Hook
-
-To automatically validate configs before committing:
-
-```bash
-cp scripts/pre-commit .git/hooks/pre-commit
-```
-
-This will run `./scripts/validate.sh` before each commit. To bypass: `git commit --no-verify`
+Validate before committing: `./scripts/validate.sh` (or `cp scripts/pre-commit .git/hooks/`).
