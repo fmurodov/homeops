@@ -4,7 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: observability
 resources:
-  - ../../../../talos1018/observability/vmalert/app/base
+  - ../../../../base/observability/vmalert
 configMapGenerator:
   - name: vmalert-rules
     behavior: merge

@@ -14,7 +14,8 @@ Versions: `talos/<cluster>/generate.sh` (Talos, Kubernetes) and the HelmReleases
 
 - Each app is `apps/<cluster>/<category>/<app>/ks.yaml` + `app/` (`app/kustomization.yaml` sets the namespace).
   Add `./<app>/ks.yaml` to the category's `kustomization.yaml`.
-- An ocivm-1 app that exists on talos1018 too is an overlay on the talos1018 `app/` dir.
+- An app on both clusters keeps its shared manifests in `apps/base/<category>/<app>/` (no secrets, no ks.yaml).
+  Each cluster's ks.yaml points at the base, or at its own `app/` overlay when it adds secrets or patches.
 - One `apps` Kustomization per cluster applies every `ks.yaml`; ordering is per-app `dependsOn`.
   Kustomization names are the app name, `-config` for a second stage that needs the first's CRDs.
 - talos1018: `gateway-api` → `cilium`, `cert-manager` → their `-config` → `longhorn` → `longhorn-config`.

@@ -18,6 +18,7 @@ talos/<cluster>/          # Talos patches + generate.sh (clusterconfig/ is gener
 kubernetes/
 ├── clusters/<cluster>/   # Flux entrypoint: flux-system, cluster-config, apps
 ├── apps/<cluster>/       # Everything Flux deploys, by category: ks.yaml + app/
+├── apps/base/            # Manifests shared by both clusters
 └── components/           # Cluster secrets and shared Kustomize components
 scripts/                  # validate.sh (also the pre-commit hook)
 docs/                     # Runbooks

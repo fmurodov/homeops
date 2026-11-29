@@ -13,7 +13,7 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  path: "./kubernetes/apps/talos1018/network/chrony/app"
+  path: ./kubernetes/apps/base/network/chrony
   prune: true
   wait: true
   postBuild:

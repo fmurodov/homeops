@@ -14,7 +14,7 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  path: "./kubernetes/apps/talos1018/network/gateway-api/app"
+  path: ./kubernetes/apps/base/network/gateway-api
   prune: true
   wait: true
   postBuild:

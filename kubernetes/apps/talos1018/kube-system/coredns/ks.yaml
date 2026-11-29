@@ -12,7 +12,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/kube-system/coredns/app
+  path: ./kubernetes/apps/base/kube-system/coredns
   prune: true
   wait: true
   # Adopts objects Talos originally created with client-side apply
