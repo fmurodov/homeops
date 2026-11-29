@@ -15,6 +15,11 @@ patches:
       - op: replace
         path: /spec/replicas
         value: 1
+      # One node: the base's required anti-affinity blocks a rolling update.
+      - op: add
+        path: /spec/strategy
+        value:
+          type: Recreate
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
