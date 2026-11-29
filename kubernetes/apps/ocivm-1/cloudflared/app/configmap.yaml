@@ -7,8 +7,8 @@ metadata:
 data:
   config.yaml: |
     tunnel: ${CLOUDFLARE_TUNNEL_ID}
-    # QUIC to the edge times out from OCI over IPv6; TCP works.
-    protocol: http2
+    # QUIC timed out from OCI with GSO on (QUIC_GO_DISABLE_GSO); http2 if it still does.
+    protocol: quic
     credentials-file: /etc/cloudflared/credentials/credentials.json
     originRequest:
       http2Origin: true
