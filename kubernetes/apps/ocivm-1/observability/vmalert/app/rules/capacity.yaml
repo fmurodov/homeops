@@ -1,0 +1,12 @@
+---
+groups:
+  - name: capacity
+    interval: 1h
+    rules:
+      - alert: NodeCPUUnderused
+        expr: 'quantile_over_time(0.95, (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))[7d:5m]) < 0.25'
+        for: 2h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.instance }} CPU p95 over 7 days is below 25%"

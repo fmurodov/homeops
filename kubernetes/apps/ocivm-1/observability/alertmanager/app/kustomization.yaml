@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources:
+  - ../../../../talos1018/observability/alertmanager/app/base
+  - ./alertmanager-secret.sops.yaml
+patches:
+  - target:
+      kind: HelmRelease
+      name: alertmanager
+    patch: |
+      - op: replace
+        path: /spec/values/replicaCount
+        value: 1
+      - op: replace
+        path: /spec/values/persistence/storageClass
+        value: local-path

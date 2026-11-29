@@ -1,0 +1,104 @@
+---
+groups:
+  - name: kubernetes-workloads
+    rules:
+      # 1h window: once backoff reaches its 5m ceiling a permanently
+      # broken pod restarts too slowly for a 15m threshold.
+      - alert: KubePodCrashLooping
+        expr: 'increase(kube_pod_container_status_restarts_total[1h]) > 5'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} is crash looping"
+
+      # A Job's failed pods outlive its successful retry (kept with the
+      # job history for days); KubeJobFailed covers Jobs instead.
+      - alert: KubePodNotReady
+        expr: >-
+          sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown"}) > 0
+          or (sum by (namespace, pod) (kube_pod_status_phase{phase="Failed"}) > 0
+          unless on (namespace, pod) kube_pod_owner{owner_kind="Job"})
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has been non-ready for 15m"
+
+      # last_terminated_reason stays set until the pod is replaced, so
+      # gate on a recent restart or this never resolves.
+      - alert: KubeContainerOOMKilled
+        expr: >-
+          kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+          and on (namespace, pod, container)
+          increase(kube_pod_container_status_restarts_total[1h]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} was OOMKilled"
+
+      # Averaged over the window rather than using `for`, which a
+      # crashlooping container resets each time it briefly runs.
+      - alert: KubeContainerWaiting
+        expr: >-
+          avg_over_time(sum by (namespace, pod, container)
+          (kube_pod_container_status_waiting_reason{reason!~"ContainerCreating|PodInitializing"})[15m:1m]) > 0.5
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} stuck waiting ({{ $labels.reason }})"
+
+      # Below desired but still serving → warning
+      - alert: KubeDeploymentReplicasMismatch
+        expr: 'kube_deployment_status_replicas_available < kube_deployment_spec_replicas and kube_deployment_status_replicas_available > 0'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has fewer available replicas than desired"
+
+      # Zero available replicas → app is fully down → page
+      # Averaged for the same reason: a crashlooping pod is briefly
+      # Ready each cycle, which resets a plain `for`.
+      - alert: KubeDeploymentDown
+        expr: >-
+          avg_over_time(kube_deployment_status_replicas_available[15m:1m]) < 0.5
+          and kube_deployment_spec_replicas > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has no available replicas"
+
+      - alert: KubeStatefulSetReplicasMismatch
+        expr: 'kube_statefulset_status_replicas_ready < kube_statefulset_replicas and kube_statefulset_status_replicas_ready > 0'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} has fewer ready replicas than desired"
+
+      - alert: KubeStatefulSetDown
+        expr: 'kube_statefulset_replicas > 0 and kube_statefulset_status_replicas_ready == 0'
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} has no ready replicas"
+
+      - alert: KubeDaemonSetNotReady
+        expr: 'kube_daemonset_status_number_ready < kube_daemonset_status_desired_number_scheduled'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} is not fully scheduled"
+
+      # A failed attempt the Job then retried successfully isn't a failure.
+      - alert: KubeJobFailed
+        expr: 'kube_job_status_failed > 0 unless on (namespace, job_name) kube_job_status_succeeded > 0'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
