@@ -1,10 +1,10 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
-# talos1018's homepage with its own config and Pocket ID client, without widget API keys.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: homepage
 resources:
-  - ../../../talos1018/homepage/app
+  - ../../../base/homepage
   - homepage-oidc-secret.sops.yaml
 patches:
   - path: configmap.yaml
@@ -15,10 +15,3 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/envFrom/0/secretRef/name
         value: homepage-oidc-secret
-  - patch: |
-      $patch: delete
-      apiVersion: v1
-      kind: Secret
-      metadata:
-        name: homepage-secret
-        namespace: homepage
