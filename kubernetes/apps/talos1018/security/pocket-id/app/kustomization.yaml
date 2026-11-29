@@ -6,6 +6,8 @@ namespace: security
 resources:
   - ./pvc.yaml
   - ./pocket-id-secret.sops.yaml
+  - ./pocket-id-r2-secret.sops.yaml
+  - ./litestream-configmap.yaml
   - ./deployment.yaml
   - ./service.yaml
   - ./networkpolicy.yaml

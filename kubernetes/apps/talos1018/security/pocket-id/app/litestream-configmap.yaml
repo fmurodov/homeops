@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pocket-id-litestream
+data:
+  litestream.yml: |
+    dbs:
+      - path: /data/pocket-id.db
+        replica:
+          type: s3
+          bucket: homeops-ha
+          path: pocket-id/db
+          endpoint: $${R2_ENDPOINT}
+          region: auto
