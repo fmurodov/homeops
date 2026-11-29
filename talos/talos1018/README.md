@@ -100,17 +100,16 @@ talosctl kubeconfig --nodes fd6d:cefe:ddc3:5:10:18:6:90
 >
 > After Flux takes over, these variables will be substituted automatically.
 
-Install Cilium using Helm (required before Flux can operate). Use the same
-version pinned in
-`../../kubernetes/apps/talos1018/kube-system/cilium/app/helmrelease.yaml`
-so the bootstrap matches what Flux will manage:
+Install Cilium using Helm (required before Flux can operate), with the version
+pinned in `../../kubernetes/apps/base/kube-system/cilium/app/helmrelease.yaml`:
 
 ```bash
 helm repo add cilium https://helm.cilium.io/
 helm repo update
 helm install cilium cilium/cilium \
-    --version 1.20.4 \
+    --version <version> \
     --namespace kube-system \
+    -f ../../kubernetes/apps/base/kube-system/cilium/app/values.yaml \
     -f /tmp/cilium-values.yaml \
     --create-namespace
 ```
@@ -244,19 +243,7 @@ replace the ID in `generate.sh` and in the upgrade command above.
 
 ## Cilium upgrade
 
-Once Flux is managing Cilium, upgrades are done by updating the version in
-`kubernetes/apps/talos1018/kube-system/cilium/helmrelease.yaml` and committing the change.
-
-For manual upgrades (before Flux takeover), match the version pinned in
-`helmrelease.yaml`:
-
-```bash
-helm upgrade cilium cilium/cilium \
-    --version 1.20.4 \
-    --namespace kube-system \
-    -f /tmp/cilium-values.yaml \
-    --reuse-values
-```
+Bump the version in `kubernetes/apps/base/kube-system/cilium/app/helmrelease.yaml` (both clusters).
 
 ## Maintenance
 

@@ -1,12 +1,3 @@
-# cilium-values.yaml
-ipam:
-  mode: kubernetes
-
-l2announcements:
-  enabled: true
-
-kubeProxyReplacement: true
-
 # Only the physical uplink (enp0s31f6 on node 1, enp1s0 on the others). By
 # default Cilium also attaches to net0.2 and net0.3 whenever they hold a global
 # address, which serves NodePorts and LB addresses on LAN and IoT
@@ -14,45 +5,6 @@ kubeProxyReplacement: true
 devices:
   - enp+
 
-# Cilium is what resolves ClusterIPs, so it cannot reach the API server through
-# the kubernetes ClusterIP that kubelet injects — on a rebooting node that
-# deadlocks and the agent never starts. KubePrism proxies to the control plane on
-# node-local loopback; it listens on IPv4 only, so the literal address is
-# required rather than "localhost".
-k8sServiceHost: 127.0.0.1
-k8sServicePort: 7445
-
-# Gateway API support
-gatewayAPI:
-  enabled: true
-
-securityContext:
-  capabilities:
-    ciliumAgent:
-      - CHOWN
-      - KILL
-      - NET_ADMIN
-      - NET_RAW
-      - IPC_LOCK
-      - SYS_ADMIN
-      - SYS_RESOURCE
-      - DAC_OVERRIDE
-      - FOWNER
-      - SETGID
-      - SETUID
-    cleanCiliumState:
-      - NET_ADMIN
-      - SYS_ADMIN
-      - SYS_RESOURCE
-
-# Talos already mounts cgroup2 at /sys/fs/cgroup; the auto-mount init
-# container would nsenter PID 1's namespaces to do it again
-cgroup:
-  autoMount:
-    enabled: false
-  hostRoot: /sys/fs/cgroup
-
-# cilium-agent
 resources:
   requests:
     cpu: 100m
@@ -64,18 +16,8 @@ envoy:
       cpu: 10m
       memory: 96Mi
 
-cni:
-  exclusive: false
-
-# Dual-stack configuration
-ipv4:
-  enabled: true
-ipv6:
-  enabled: true
-
 # Native routing (no tunnel): all nodes share one L2 segment, so pod CIDRs are
 # reachable via direct per-node routes without VXLAN encapsulation.
-routingMode: "native"
 autoDirectNodeRoutes: true
 
 # Pod CIDRs are treated as internal (not masqueraded); must match clusterPodNets.
@@ -83,9 +25,8 @@ ipv4NativeRoutingCIDR: "10.244.0.0/16"
 # Pods have global addresses (homeops-project#113); the UCG routes each node's
 # /64 back to it, so IPv6 needs no masquerade. Filled in by Flux postBuild.
 ipv6NativeRoutingCIDR: "${IPV6_PREFIX_GUA}:100::/56"
-
 enableIPv6Masquerade: false
-enableIPv4Masquerade: true
+
 # Enables the per-service service.cilium.io/forwarding-mode annotation. Services
 # without it keep the default SNAT, so this is inert until a service opts in.
 bpf:
@@ -94,16 +35,8 @@ bpf:
   # Multus pods such as otbr. Without this, Cilium's VLAN filter drops their
   # frames, e.g. the router advertisements otbr needs (homeops-project#109).
   vlanBypass: [2, 3]
-#   masquerade: true
 
-# Prometheus metrics for Cilium agent
-prometheus:
-  enabled: true
-
-# Prometheus metrics for Cilium operator (:9963)
 operator:
-  prometheus:
-    enabled: true
   podDisruptionBudget:
     enabled: true
   resources:
@@ -111,24 +44,12 @@ operator:
       cpu: 10m
       memory: 160Mi
 
-# Hubble observability
 hubble:
-  enabled: true
-
-  # The default "helm" method keeps reusing the existing Secrets, so the
-  # one-year certificates never renew and Hubble Relay fails once they expire.
-  # A CronJob regenerates them on the chart's schedule (every four months).
-  tls:
-    auto:
-      method: cronJob
-
   relay:
-    enabled: true
     resources:
       requests:
         cpu: 5m
         memory: 48Mi
-
   ui:
     enabled: true
     backend:
@@ -141,12 +62,3 @@ hubble:
         requests:
           cpu: 5m
           memory: 16Mi
-
-  metrics:
-    enabled:
-      - dns
-      - drop
-      - tcp
-      - flow
-      - icmp
-      - http
