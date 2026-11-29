@@ -20,11 +20,6 @@ patches:
         path: /spec/strategy
         value:
           type: Recreate
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: QUIC_GO_DISABLE_GSO
-          value: "true"
   # One node: a PDB would block every drain.
   - target:
       kind: PodDisruptionBudget
