@@ -6,7 +6,7 @@ metadata:
   name: pocket-id
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Apps
+    gethomepage.dev/group: Infra
     gethomepage.dev/icon: sh-pocket-id
     gethomepage.dev/name: Pocket ID
     gethomepage.dev/app: pocket-id

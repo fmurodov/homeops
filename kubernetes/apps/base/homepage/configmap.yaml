@@ -7,6 +7,62 @@ metadata:
   labels:
     app.kubernetes.io/name: homepage
 data:
+  bookmarks.yaml: |
+    - Homepages:
+      - talos1018:
+        - icon: talos.svg
+          description: Home cluster
+          href: https://home.1018.${DOMAIN}
+      - ocivm-1:
+        - icon: sh-oracle-cloud.svg
+          description: OCI cluster
+          href: https://home.oci.${DOMAIN}
+    - IaC:
+      - HomeOps:
+        - icon: sh-github.svg
+          description: HomeOps repo
+          href: https://github.com/fmurodov/homeops
+      - fmurodov-tf:
+        - icon: sh-gitlab.svg
+          description: OpenTofu pipeline
+          href: https://gitlab.com/fmurodov/fmurodov-tf
+      - Renovate:
+        - icon: renovate.svg
+          description: Dependency dashboard
+          href: https://github.com/fmurodov/homeops/issues/1
+      - Talos Factory:
+        - icon: talos.svg
+          description: Image schematics
+          href: https://factory.talos.dev
+    - Cloud:
+      - Oracle Cloud:
+        - icon: sh-oracle-cloud.svg
+          description: OCI console
+          href: https://cloud.oracle.com/?region=eu-amsterdam-1
+      - Cloudflare:
+        - icon: sh-cloudflare.svg
+          description: DNS, tunnels and R2
+          href: https://dash.cloudflare.com
+      - Zero Trust:
+        - icon: sh-cloudflare-zero-trust.svg
+          description: Tunnel and access policies
+          href: https://one.dash.cloudflare.com
+      - TransIP:
+        - icon: mdi-web
+          description: Domain registrar
+          href: https://www.transip.nl/cp/
+      - NetBird:
+        - icon: sh-netbird.svg
+          description: Peers, routes and policies
+          href: https://app.netbird.io
+      - UptimeRobot:
+        - icon: sh-uptimerobot.svg
+          description: External uptime monitors
+          href: https://dashboard.uptimerobot.com
+      - Backblaze:
+        - icon: sh-backblaze.svg
+          description: Longhorn backup bucket
+          href: https://secure.backblaze.com
   docker.yaml: ""
   kubernetes.yaml: |
     mode: cluster

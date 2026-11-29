@@ -6,49 +6,6 @@ metadata:
   name: homepage
   namespace: homepage
 data:
-  bookmarks.yaml: |
-    - IaC:
-      - HomeOps:
-        - icon: sh-github.svg
-          description: HomeOps repo
-          href: https://github.com/fmurodov/homeops
-      - fmurodov-tf:
-        - icon: sh-gitlab.svg
-          description: OpenTofu pipeline
-          href: https://gitlab.com/fmurodov/fmurodov-tf
-      - Renovate:
-        - icon: renovate.svg
-          description: Dependency dashboard
-          href: https://github.com/fmurodov/homeops/issues/1
-    - Cloud:
-      - Cloudflare:
-        - icon: sh-cloudflare.svg
-          description: DNS and zone settings
-          href: https://dash.cloudflare.com
-      - Zero Trust:
-        - icon: sh-cloudflare-zero-trust.svg
-          description: Tunnel and access policies
-          href: https://one.dash.cloudflare.com
-      - TransIP:
-        - icon: mdi-web
-          description: Domain registrar
-          href: https://www.transip.nl/cp/
-      - NetBird:
-        - icon: sh-netbird.svg
-          description: Peers and access policies
-          href: https://app.netbird.io
-      - UptimeRobot:
-        - icon: sh-uptimerobot.svg
-          description: External uptime monitors
-          href: https://dashboard.uptimerobot.com
-      - Backblaze:
-        - icon: sh-backblaze.svg
-          description: Longhorn backup bucket
-          href: https://secure.backblaze.com
-      - Talos Factory:
-        - icon: talos.svg
-          description: Image schematics
-          href: https://factory.talos.dev
   services.yaml: |
     - Apps:
       - Printer:
@@ -76,6 +33,7 @@ data:
       - Energy meter:
           description: p1-dongle-pro
           href: http://p1-dongle-pro.home./
+          icon: mdi-flash
           ping: p1-dongle-pro.home.
     - ADSB:
       - Adsb feeder:
@@ -89,25 +47,35 @@ data:
           href: http://adsb-feeder.home.:8080
           icon: http://adsb-feeder.home.:8080/images/tar1090-favicon.png
   settings.yaml: |
+    title: talos1018
     layout:
       Apps:
         style: row
         columns: 4
       Smart Home:
         style: row
-        columns: 3
+        columns: 4
       Infra:
         style: row
-        columns: 3
+        columns: 4
       Observability:
         style: row
         columns: 4
       Network:
         style: row
-        columns: 3
+        columns: 4
       ADSB:
         style: row
-        columns: 3
+        columns: 4
+      Homepages:
+        style: row
+        columns: 2
+      IaC:
+        style: row
+        columns: 4
+      Cloud:
+        style: row
+        columns: 4
     providers:
       longhorn:
         url: http://longhorn-frontend.longhorn-system.svc.cluster.local
@@ -115,7 +83,7 @@ data:
     - kubernetes:
         cluster:
           cpu: true
-          label: cluster
+          label: talos1018
           memory: true
           show: true
           showLabel: true
