@@ -1,0 +1,11 @@
+---
+groups:
+  - name: probes
+    rules:
+      - alert: ProbeFailed
+        expr: 'probe_success == 0'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Probe {{ $labels.instance }} is failing"
