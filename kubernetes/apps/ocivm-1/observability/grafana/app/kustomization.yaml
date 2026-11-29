@@ -9,6 +9,8 @@ resources:
   - ./grafana-secret.sops.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml
+components:
+  - ../../../../../components/grafana-overview
 configMapGenerator:
   - name: grafana-dashboards-custom
     files:

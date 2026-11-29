@@ -16,5 +16,6 @@ configMapGenerator:
       - ./rules/control-plane.yaml
       - ./rules/coredns.yaml
       - ./rules/observability.yaml
+      - ./rules/probes.yaml
 generatorOptions:
   disableNameSuffixHash: true

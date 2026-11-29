@@ -36,6 +36,8 @@ spec:
     grafana.ini:
       server:
         root_url: https://grafana.${CLUSTER_DOMAIN}
+      dashboards:
+        default_home_dashboard_path: /var/lib/grafana/dashboards/custom/overview.json
 
     datasources:
       datasources.yaml:
