@@ -20,7 +20,7 @@ components/               # cluster secrets (common = talos1018, ocivm-1) and sh
    (fine-grained PAT with read/write on contents and administration).
    ocivm-1: `kubectl apply -k kubernetes/clusters/ocivm-1/flux-system`.
 
-On a fresh cluster Cilium (and on ocivm-1 CoreDNS) is installed by hand first; see `talos/<cluster>/README.md`.
+On a fresh cluster Cilium and CoreDNS are installed by hand first; see `talos/<cluster>/README.md`.
 
 ## Secrets
 

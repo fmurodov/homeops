@@ -122,9 +122,14 @@ kubectl create -f ../../kubernetes/apps/talos1018/kube-system/cilium/config/inte
 kubectl create -f /tmp/external-pool.yaml  # Use the processed file with actual values
 ```
 
-> **Note**: After Flux is deployed, it will automatically take over management of Cilium without disruption.
-> The Cilium values and configs are now located at `kubernetes/apps/talos1018/kube-system/cilium/` and
-> are managed by Flux. See `kubernetes/apps/talos1018/kube-system/cilium/README.md` for details.
+Talos renders no CoreDNS here (`patches/controlplane.yaml`), so apply Flux's copy once; Flux needs DNS to reach GitHub:
+
+```bash
+kubectl kustomize ../../kubernetes/apps/base/kube-system/coredns | \
+    kubectl apply --server-side --field-manager=kustomize-controller -f -
+```
+
+Flux then takes over Cilium and CoreDNS without disruption.
 
 ## Verification
 
