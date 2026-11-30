@@ -1,12 +1,13 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
-# Cold standby for talos1018's wishlist (#167): scale to 1 to fail over. It
-# restores from talos1018's copy in R2 on start.
+# Cold standby for talos1018 (#167). Restores from talos1018's copy in R2
+# when its PVC has no DB.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: self-hosted
 resources:
   - ../../../../base/self-hosted/wishlist
+  - ./pvc.yaml
   - ./wishlist-r2-secret.sops.yaml
 patches:
   - target:
@@ -16,12 +17,6 @@ patches:
       - op: replace
         path: /spec/replicas
         value: 0
-      - op: replace
-        path: /spec/template/spec/volumes/0
-        value:
-          name: data
-          emptyDir:
-            sizeLimit: 1Gi
   - target:
       kind: CiliumNetworkPolicy
       name: wishlist
