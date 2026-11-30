@@ -29,8 +29,57 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-      # Copy uploads to R2 for ocivm-1's standby (#167).
+      # Restore from R2 when the DB is missing (standby, or after failback); copy to R2 for the other side (#167).
       initContainers:
+        - name: restore-db
+          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
+          args: [restore, -config, /etc/litestream.yml, -if-db-not-exists, /data/prod.db]
+          envFrom:
+            - secretRef:
+                name: wishlist-r2-secret
+          securityContext: &init-security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              subPath: data
+            - name: litestream
+              mountPath: /etc/litestream.yml
+              subPath: litestream.yml
+              readOnly: true
+        - name: restore-uploads
+          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+          args: [copy, "r2:homeops-ha/wishlist/uploads", /uploads]
+          env:
+            - name: RCLONE_CONFIG_R2_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_R2_PROVIDER
+              value: Cloudflare
+            - name: RCLONE_CONFIG_R2_ENV_AUTH
+              value: "true"
+            - name: RCLONE_CONFIG_R2_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: wishlist-r2-secret
+                  key: R2_ENDPOINT
+            - name: RCLONE_CACHE_DIR
+              value: /tmp
+          envFrom:
+            - secretRef:
+                name: wishlist-r2-secret
+          securityContext: *init-security
+          volumeMounts:
+            - name: data
+              mountPath: /uploads
+              subPath: uploads
+            - name: tmp
+              mountPath: /tmp
         - name: uploads-sync
           image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
           restartPolicy: Always

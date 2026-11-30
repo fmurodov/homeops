@@ -14,6 +14,10 @@ data:
       http2Origin: true
       matchSNItoHost: true
       noTLSVerify: true
-    # Same rules as talos1018's config; no hostname points here yet.
+    # Failover targets (#167); traffic arrives only when fmurodov-tf points the CNAME here.
     ingress:
+      - hostname: "pid.${DOMAIN}"
+        service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
+      - hostname: "wishlist.${DOMAIN}"
+        service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
       - service: http_status:404
