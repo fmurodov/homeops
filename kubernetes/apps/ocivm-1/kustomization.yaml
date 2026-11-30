@@ -13,3 +13,4 @@ resources:
   - ./homepage/ks.yaml
   - ./cloudflared/ks.yaml
   - ./self-hosted
+  - ./security

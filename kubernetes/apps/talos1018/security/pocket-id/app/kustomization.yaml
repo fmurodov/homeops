@@ -4,11 +4,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: security
 resources:
+  - ../../../../base/security/pocket-id
   - ./pvc.yaml
   - ./pocket-id-secret.sops.yaml
   - ./pocket-id-r2-secret.sops.yaml
-  - ./litestream-configmap.yaml
-  - ./deployment.yaml
-  - ./service.yaml
-  - ./networkpolicy.yaml
-  - ./httproute.yaml
+  - ./httproute-internal.yaml

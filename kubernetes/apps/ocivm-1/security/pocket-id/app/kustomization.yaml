@@ -1,0 +1,88 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# Cold standby for talos1018's Pocket ID (#167): scale to 1 to fail over. It
+# restores from R2 on every start, so only one side may run at a time.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: security
+resources:
+  - ../../../../base/security/pocket-id
+  - ./pocket-id-secret.sops.yaml
+  - ./pocket-id-r2-secret.sops.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: pocket-id
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 0
+      - op: replace
+        path: /spec/template/spec/volumes/0
+        value:
+          name: data
+          emptyDir:
+            sizeLimit: 1Gi
+      - op: add
+        path: /spec/template/spec/initContainers/0
+        value:
+          name: restore-db
+          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
+          args: [restore, -config, /etc/litestream.yml, -if-db-not-exists, /data/pocket-id.db]
+          envFrom:
+            - secretRef:
+                name: pocket-id-r2-secret
+          securityContext: &security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: litestream
+              mountPath: /etc/litestream.yml
+              subPath: litestream.yml
+              readOnly: true
+      - op: add
+        path: /spec/template/spec/initContainers/1
+        value:
+          name: restore-uploads
+          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+          args: [copy, "r2:homeops-ha/pocket-id/uploads", /uploads]
+          env:
+            - name: RCLONE_CONFIG_R2_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_R2_PROVIDER
+              value: Cloudflare
+            - name: RCLONE_CONFIG_R2_ENV_AUTH
+              value: "true"
+            - name: RCLONE_CONFIG_R2_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: pocket-id-r2-secret
+                  key: R2_ENDPOINT
+            - name: RCLONE_CACHE_DIR
+              value: /tmp
+          envFrom:
+            - secretRef:
+                name: pocket-id-r2-secret
+          securityContext: *security
+          volumeMounts:
+            - name: data
+              mountPath: /uploads
+              subPath: uploads
+            - name: tmp
+              mountPath: /tmp
+  - target:
+      kind: CiliumNetworkPolicy
+      name: pocket-id
+    patch: |
+      - op: replace
+        path: /spec/egress/1/toCIDRSet/1/except/3
+        value: "${OCI_IPV6_PREFIX}::/64"
