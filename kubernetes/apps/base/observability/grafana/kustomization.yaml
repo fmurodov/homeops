@@ -6,3 +6,15 @@ namespace: observability
 resources:
   - ./helmrepository.yaml
   - ./helmrelease.yaml
+configMapGenerator:
+  - name: grafana-dashboards-custom
+    files:
+      - dashboards/overview.json
+      - dashboards/ip-family-traffic.json
+      - dashboards/gateway-access-logs.json
+      - dashboards/victorialogs-explorer.json
+    options:
+      disableNameSuffixHash: true
+      # Grafana's own $var refs would otherwise be eaten by Flux envsubst.
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled

@@ -2,7 +2,7 @@
   "annotations": {
     "list": []
   },
-  "description": "Public NTP service ams1.ntp: talos1018's NTP dashboard without the Akvorado and VictoriaLogs rows (ocivm-1 has neither). Clock health and upstream sources from chrony_exporter, server counters from chrony serverstats.",
+  "description": "Public NTP service ams1.ntp: talos1018's NTP dashboard without the Akvorado row. Clock health and upstream sources from chrony_exporter, server counters from chrony serverstats.",
   "editable": true,
   "graphTooltip": 1,
   "links": [],
@@ -21,6 +21,18 @@
         "type": "datasource",
         "query": "prometheus",
         "regex": "VictoriaMetrics",
+        "current": {},
+        "options": [],
+        "refresh": 1,
+        "includeAll": false,
+        "hide": 0
+      },
+      {
+        "name": "DS_VL",
+        "label": "Logs datasource",
+        "type": "datasource",
+        "query": "victoriametrics-logs-datasource",
+        "regex": "VictoriaLogs",
         "current": {},
         "options": [],
         "refresh": 1,
@@ -1665,6 +1677,112 @@
         "valueMode": "color",
         "namePlacement": "left",
         "sizing": "auto"
+      }
+    },
+    {
+      "type": "row",
+      "id": 30,
+      "title": "chronyd logs (VictoriaLogs)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 60
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "id": 31,
+      "title": "Log lines",
+      "description": "chronyd log lines per interval: source changes, clock steps and NTS-KE errors show up here.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "${DS_VL}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${DS_VL}"
+          },
+          "editorMode": "code",
+          "expr": "_stream: {kubernetes_namespace_name=\"network\", kubernetes_container_name=\"chrony\"} | stats count()",
+          "legendFormat": "lines",
+          "queryType": "statsRange",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 24,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "logs",
+      "id": 32,
+      "title": "chronyd log",
+      "description": "Newest 200 lines from the chrony containers.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "${DS_VL}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${DS_VL}"
+          },
+          "editorMode": "code",
+          "expr": "_stream: {kubernetes_namespace_name=\"network\", kubernetes_container_name=\"chrony\"} | sort desc | limit 200",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
       }
     }
   ]

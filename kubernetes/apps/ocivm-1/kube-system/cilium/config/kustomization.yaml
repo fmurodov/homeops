@@ -6,3 +6,5 @@ resources:
   - ./l2-announcement-policy.yaml
   - ./oci-pool.yaml
   - ./gatewayclassconfig.yaml
+components:
+  - ../../../../base/kube-system/cilium/access-logs

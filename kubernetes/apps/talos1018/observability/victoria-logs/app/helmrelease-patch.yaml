@@ -1,0 +1,27 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-logs
+spec:
+  values:
+    server:
+      # RFC3164 carries no year or timezone, so stamp on ingest.
+      syslog:
+        udp:
+          - name: syslog-udp
+            value: "[::]:5514"
+            useLocalTimestamp: true
+            useRemoteIP: true
+        # Distinct port from UDP: the chart keys container ports by number, so
+        # sharing 5514 collapses both into one entry with the wrong protocol.
+        tcp:
+          - name: syslog-tcp
+            value: "[::]:5515"
+            useLocalTimestamp: true
+            useRemoteIP: true
+      # Size backstop: evicts oldest-first so a noisy log source cannot fill the
+      # volume and wedge the pod. Leaves headroom for background merges.
+      retentionDiskSpaceUsage: "25GiB"
+      persistentVolume:
+        existingClaim: victoria-logs-data-v2

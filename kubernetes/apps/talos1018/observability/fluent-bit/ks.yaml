@@ -16,7 +16,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/observability/fluent-bit/app
+  path: ./kubernetes/apps/base/observability/fluent-bit
   prune: true
   wait: true
   postBuild:

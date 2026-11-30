@@ -31,6 +31,7 @@ spec:
         auto_sign_up: true
         groups_attribute_path: groups
         role_attribute_path: contains(groups[*], 'grafana-admin') && 'Admin' || 'Viewer'
+    # Replaces the base list.
     plugins:
       - victoriametrics-logs-datasource
       - grafana-clickhouse-datasource
@@ -38,11 +39,6 @@ spec:
       talos1018.yaml:
         apiVersion: 1
         datasources:
-          - name: VictoriaLogs
-            type: victoriametrics-logs-datasource
-            url: http://victoria-logs-victoria-logs-single-server:9428
-            jsonData:
-              maxLines: 1000
           # Read-only ClickHouse user.
           - name: Akvorado
             uid: akvorado
@@ -53,27 +49,8 @@ spec:
               protocol: http
               username: grafana
               defaultDatabase: default
-          - name: Alertmanager
-            type: alertmanager
-            url: http://alertmanager:9093
-            jsonData:
-              implementation: prometheus
-          # Only for showing vmalert's rules in Grafana; query VictoriaMetrics.
-          - name: vmalert
-            type: prometheus
-            url: http://vmalert-victoria-metrics-alert-server:8880
-            jsonData:
-              manageAlerts: true
     dashboards:
       default:
-        victorialogs-single-node:
-          gnetId: 22084
-          revision: 6
-          datasource: VictoriaLogs
-        fluent-bit:
-          gnetId: 18855
-          revision: 1
-          datasource: VictoriaMetrics
         longhorn:
           gnetId: 16888
           revision: 11
@@ -86,26 +63,12 @@ spec:
           datasource:
             - name: DS_PROMETHEUS
               value: VictoriaMetrics
-        cloudflare-tunnels:
-          gnetId: 17457
-          revision: 6
-          datasource:
-            - name: DS_PROMETHEUS
-              value: VictoriaMetrics
         ultrafeeder-stats:
           gnetId: 18398
           revision: 5
           datasource:
             - name: DS_PROMETHEUS
               value: VictoriaMetrics
-        alertmanager:
-          gnetId: 9578
-          revision: 4
-          datasource: VictoriaMetrics
-        vmalert:
-          gnetId: 14950
-          revision: 18
-          datasource: VictoriaMetrics
         trivy-operator:
           gnetId: 17813
           revision: 2
