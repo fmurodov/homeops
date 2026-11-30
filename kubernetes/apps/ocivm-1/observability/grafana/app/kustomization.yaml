@@ -10,15 +10,9 @@ resources:
   - ./httproute.yaml
 patches:
   - path: ./helmrelease-patch.yaml
-components:
-  - ../../../../../components/grafana-overview
 configMapGenerator:
   - name: grafana-dashboards-custom
+    behavior: merge
     files:
       - dashboards/ntp.json
       - dashboards/boinc.json
-    options:
-      disableNameSuffixHash: true
-      # Grafana's own $var refs would otherwise be eaten by Flux envsubst.
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled

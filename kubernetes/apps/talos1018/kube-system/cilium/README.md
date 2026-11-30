@@ -42,9 +42,11 @@ collected by fluent-bit into VictoriaLogs:
 {kubernetes_container_name="cilium-envoy"}
 ```
 
-The format is in `config/gatewayclassconfig.yaml`, delivered over xDS, so edits
-restart nothing. A `postRenderers` patch on the HelmRelease points the
-GatewayClass at it, because the chart exposes no `parametersRef` value.
+The format is in `kubernetes/apps/base/kube-system/cilium/access-logs/`, a
+component that adds it to every CiliumGatewayClassConfig on both clusters. It
+is delivered over xDS, so edits restart nothing. A `postRenderers` patch on the
+HelmRelease points the `cilium` GatewayClass at `config/gatewayclassconfig.yaml`,
+because the chart exposes no `parametersRef` value.
 
 Fields follow Istio's canonical Envoy JSON schema. That buys vocabulary, not a
 drop-in dashboard: the popular community board
@@ -65,9 +67,9 @@ Non-obvious bits:
   creates gateway Services IPv4-primary dual stack, and the API rejects a
   change of the primary family in place, so `ipFamilies` stays unset there.
   IPv6-only gateways (dn42-gateway) use the `cilium-ipv6-only` GatewayClass and
-  its `gateway-ipv6-only` config instead, which copies the access-log format
-  from `gateway-access-logs`. Moving an existing Gateway onto that class needs
-  its `cilium-gateway-<name>` Service deleted once, so Cilium recreates it.
+  its `gateway-ipv6-only` config instead. Moving an existing Gateway onto that
+  class needs its `cilium-gateway-<name>` Service deleted once, so Cilium
+  recreates it.
 - Only `%CILIUM_GATEWAY_*%` is Cilium's. Everything else must be a real Envoy
   [command operator](https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage).
 - `client_ip` prefers Cloudflare's header and falls back to `X-Forwarded-For`

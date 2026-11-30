@@ -39,6 +39,9 @@ spec:
       dashboards:
         default_home_dashboard_path: /var/lib/grafana/dashboards/custom/overview.json
 
+    plugins:
+      - victoriametrics-logs-datasource
+
     datasources:
       datasources.yaml:
         apiVersion: 1
@@ -49,6 +52,22 @@ spec:
             isDefault: true
             jsonData:
               timeInterval: "30s"
+          - name: VictoriaLogs
+            type: victoriametrics-logs-datasource
+            url: http://victoria-logs-victoria-logs-single-server:9428
+            jsonData:
+              maxLines: 1000
+          - name: Alertmanager
+            type: alertmanager
+            url: http://alertmanager:9093
+            jsonData:
+              implementation: prometheus
+          # Only for showing vmalert's rules in Grafana; query VictoriaMetrics.
+          - name: vmalert
+            type: prometheus
+            url: http://vmalert-victoria-metrics-alert-server:8880
+            jsonData:
+              manageAlerts: true
 
     dashboardProviders:
       dashboardproviders.yaml:
@@ -115,6 +134,28 @@ spec:
           gnetId: 10229
           revision: 56
           datasource: VictoriaMetrics
+        victorialogs-single-node:
+          gnetId: 22084
+          revision: 6
+          datasource: VictoriaLogs
+        fluent-bit:
+          gnetId: 18855
+          revision: 1
+          datasource: VictoriaMetrics
+        alertmanager:
+          gnetId: 9578
+          revision: 4
+          datasource: VictoriaMetrics
+        vmalert:
+          gnetId: 14950
+          revision: 18
+          datasource: VictoriaMetrics
+        cloudflare-tunnels:
+          gnetId: 17457
+          revision: 6
+          datasource:
+            - name: DS_PROMETHEUS
+              value: VictoriaMetrics
         etcd:
           gnetId: 3070
           revision: 3

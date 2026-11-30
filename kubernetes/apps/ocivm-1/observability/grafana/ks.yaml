@@ -16,6 +16,7 @@ spec:
     - name: local-path-provisioner
       namespace: flux-system
     - name: victoria-metrics
+    - name: victoria-logs
   interval: 1h
   retryInterval: 1m
   timeout: 5m

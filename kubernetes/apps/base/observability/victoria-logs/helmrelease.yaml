@@ -20,27 +20,10 @@ spec:
       extraArgs:
         httpListenAddr: "[::]:9428"
         enableTCP6: "true"
-      # RFC3164 carries no year or timezone, so stamp on ingest.
-      syslog:
-        udp:
-          - name: syslog-udp
-            value: "[::]:5514"
-            useLocalTimestamp: true
-            useRemoteIP: true
-        # Distinct port from UDP: the chart keys container ports by number, so
-        # sharing 5514 collapses both into one entry with the wrong protocol.
-        tcp:
-          - name: syslog-tcp
-            value: "[::]:5515"
-            useLocalTimestamp: true
-            useRemoteIP: true
       retentionPeriod: "365d"
-      # Size backstop: evicts oldest-first so a noisy log source cannot fill the
-      # volume and wedge the pod. Leaves headroom for background merges.
-      retentionDiskSpaceUsage: "25GiB"
       persistentVolume:
         enabled: true
-        existingClaim: victoria-logs-data-v2
+        existingClaim: victoria-logs-data
       resources:
         requests:
           cpu: 100m
@@ -51,6 +34,5 @@ spec:
         clusterIP: ""
       ingress:
         enabled: false
-      # route in httproute.yaml, so it can point at oauth2-proxy
       route:
         enabled: false
