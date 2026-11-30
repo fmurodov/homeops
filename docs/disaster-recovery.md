@@ -9,6 +9,7 @@ production volumes.
 | One app lost or broke its data, the cluster is fine | [1. Restore a volume in the cluster](#1-restore-a-volume-in-the-cluster) | ~20 min per 7 GiB volume, then under 2 min to boot |
 | The cluster is gone, I need the files | [2. Restore a volume without the cluster](#2-restore-a-volume-without-the-cluster) | ~7-8 min per 7 GiB volume on the Mac |
 | etcd lost quorum, the control plane won't come back | [3. Restore etcd from a snapshot](#3-restore-etcd-from-a-snapshot) | ~25 s to download, decrypt and check the snapshot |
+| Wishlist or Pocket ID must move to ocivm-1 (or back) | [failover.md](failover.md) | ~15 min each way |
 | Nothing is broken, it's drill time | [4. Quarterly drill](#4-quarterly-drill) | about 1 hour |
 
 ## What you need
