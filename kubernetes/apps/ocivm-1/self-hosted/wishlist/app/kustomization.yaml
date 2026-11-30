@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
-# Standby for talos1018's wishlist (#167), active for the failover drill. It
+# Cold standby for talos1018's wishlist (#167): scale to 1 to fail over. It
 # restores from talos1018's copy in R2 on start.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -13,6 +13,9 @@ patches:
       kind: Deployment
       name: wishlist
     patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 0
       - op: replace
         path: /spec/template/spec/volumes/0
         value:
