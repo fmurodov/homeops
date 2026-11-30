@@ -43,4 +43,3 @@ Commands are for Wishlist; Pocket ID is the same in namespace `security`.
 - On ocivm-1, bol.com, Amazon and Coolblue block "add from URL" (no picture).
 - ocivm-1 has no disk: a pod restart there restores home's copy again. Fail
   back soon.
-- Before a real failover, restrict ocivm-1's internet gateway to the tunnel.
