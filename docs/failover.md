@@ -13,28 +13,27 @@ Commands are for Wishlist; Pocket ID is the same in namespace `security`.
 
 ## Failover
 
-1. Flush uploads at home:
-   `kubectl -n self-hosted exec deploy/wishlist -c uploads-sync -- rclone sync /uploads r2:homeops-ha/wishlist/talos1018/uploads --s3-no-check-bucket`
-2. On ocivm-1: `flux suspend ks wishlist`.
-3. PR: home `replicas: 0`, ocivm-1 without its `replicas: 0` patch (like #1410). Merge.
-4. Home pod gone, its log ends with `litestream shut down`.
-5. On ocivm-1: `flux resume ks wishlist`. Restore inits exit 0, pod Ready, data there.
-6. fmurodov-tf MR `wishlist = "ocivm-1"` (plan: 1 to change). Merge.
-7. Test from outside.
+Stopping a pod syncs its uploads to R2 (preStop), so there is no manual flush.
+
+1. On ocivm-1: `flux suspend ks wishlist`.
+2. PR: home `replicas: 0`, ocivm-1 without its `replicas: 0` patch (like #1410). Merge.
+3. Home pod gone, its log ends with `litestream shut down`.
+4. On ocivm-1: `flux resume ks wishlist`. Restore inits exit 0, pod Ready, data there.
+5. fmurodov-tf MR `wishlist = "ocivm-1"` (plan: 1 to change). Merge.
+6. Test from outside.
 
 ## Failback
 
-1. Flush uploads on ocivm-1 (as above, path `wishlist/ocivm-1/uploads`).
-2. At home: `flux suspend ks wishlist`.
-3. Move home's old DB aside, or home starts on it and skips the restore:
+1. At home: `flux suspend ks wishlist`.
+2. Move home's old DB aside, or home starts on it and skips the restore:
    `kubectl apply -f docs/failover/move-db-aside-wishlist.yaml`, check its log,
    then `kubectl -n self-hosted delete pod wishlist-move-db-aside`
    (Pocket ID: `move-db-aside-pocket-id.yaml`).
-4. Revert the failover PR (like #1414). Merge.
-5. ocivm-1 pod gone, `litestream shut down` logged.
-6. At home: `flux resume ks wishlist`. Restore inits exit 0, new items there.
-7. fmurodov-tf MR `wishlist = "talos1018"`. Merge.
-8. After a week, delete `data/*.pre-failback-*` on the home PVC.
+3. Revert the failover PR (like #1414). Merge.
+4. ocivm-1 pod gone, `litestream shut down` logged.
+5. At home: `flux resume ks wishlist`. Restore inits exit 0, new items there.
+6. fmurodov-tf MR `wishlist = "talos1018"`. Merge.
+7. After a week, delete `data/*.pre-failback-*` on the home PVC.
 
 ## Known limits
 

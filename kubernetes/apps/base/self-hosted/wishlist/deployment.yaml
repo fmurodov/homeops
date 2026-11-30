@@ -94,6 +94,11 @@ spec:
             - /bin/sh
             - -c
             - while true; do rclone sync /uploads r2:homeops-ha/wishlist/${HA_SELF}/uploads --s3-no-check-bucket; sleep 600; done
+          # Last sync on stop, so a failover needs no manual flush.
+          lifecycle:
+            preStop:
+              exec:
+                command: [rclone, sync, /uploads, "r2:homeops-ha/wishlist/${HA_SELF}/uploads", --s3-no-check-bucket]
           env: *rclone-env
           envFrom: *r2-secret
           securityContext: *sidecar-security
