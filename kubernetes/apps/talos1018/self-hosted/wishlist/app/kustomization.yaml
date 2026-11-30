@@ -12,6 +12,10 @@ patches:
       kind: Deployment
       name: wishlist
     patch: |
+      # Failover drill (#167): ocivm-1 is active.
+      - op: replace
+        path: /spec/replicas
+        value: 0
       - op: replace
         path: /spec/template/spec/containers/0/env/4/value
         value: "${IPV6_PREFIX_GUA}:100::/56"
