@@ -24,12 +24,30 @@ spec:
       automountServiceAccountToken: false
       # Otherwise the "pocket-id" Service injects POCKET_ID_* variables.
       enableServiceLinks: false
-      # Copy the database and uploads to R2 for ocivm-1's standby (#167).
+      # Restore from the other cluster's copy in R2 when there is no local DB
+      # (ocivm-1's emptyDir, or home after failback), then copy to this
+      # cluster's own path (#167).
       initContainers:
-        - name: litestream
-          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
-          restartPolicy: Always
-          args: [replicate, -config, /etc/litestream.yml]
+        - name: restore-uploads
+          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+          command:
+            - /bin/sh
+            - -c
+            - "[ -e /data/pocket-id.db ] || rclone copy r2:homeops-ha/pocket-id/${HA_PEER}/uploads /data/uploads"
+          env:
+            - name: RCLONE_CONFIG_R2_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_R2_PROVIDER
+              value: Cloudflare
+            - name: RCLONE_CONFIG_R2_ENV_AUTH
+              value: "true"
+            - name: RCLONE_CONFIG_R2_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: pocket-id-r2-secret
+                  key: R2_ENDPOINT
+            - name: RCLONE_CACHE_DIR
+              value: /tmp
           envFrom:
             - secretRef:
                 name: pocket-id-r2-secret
@@ -43,6 +61,33 @@ spec:
               drop: [ALL]
             seccompProfile:
               type: RuntimeDefault
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+        - name: restore-db
+          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
+          args: [restore, -config, /etc/litestream.yml, -if-db-not-exists, /data/pocket-id.db]
+          envFrom:
+            - secretRef:
+                name: pocket-id-r2-secret
+          securityContext: *sidecar-security
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: litestream
+              mountPath: /etc/litestream.yml
+              subPath: restore.yml
+              readOnly: true
+        - name: litestream
+          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
+          restartPolicy: Always
+          args: [replicate, -config, /etc/litestream.yml]
+          envFrom:
+            - secretRef:
+                name: pocket-id-r2-secret
+          securityContext: *sidecar-security
           resources:
             requests:
               cpu: 5m
@@ -62,7 +107,7 @@ spec:
           command:
             - /bin/sh
             - -c
-            - while true; do rclone sync /uploads r2:homeops-ha/pocket-id/uploads --s3-no-check-bucket; sleep 600; done
+            - while true; do rclone sync /uploads r2:homeops-ha/pocket-id/${HA_SELF}/uploads --s3-no-check-bucket; sleep 600; done
           env:
             - name: RCLONE_CONFIG_R2_TYPE
               value: s3

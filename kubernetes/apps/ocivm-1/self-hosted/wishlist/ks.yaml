@@ -20,6 +20,9 @@ spec:
   prune: true
   wait: true
   postBuild:
+    substitute:
+      HA_SELF: ocivm-1
+      HA_PEER: talos1018
     substituteFrom:
       - kind: Secret
         name: cluster-secrets

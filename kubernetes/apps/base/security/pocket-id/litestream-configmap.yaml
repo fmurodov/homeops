@@ -11,6 +11,15 @@ data:
         replica:
           type: s3
           bucket: homeops-ha
-          path: pocket-id/db
+          path: pocket-id/${HA_SELF}/db
+          endpoint: $${R2_ENDPOINT}
+          region: auto
+  restore.yml: |
+    dbs:
+      - path: /data/pocket-id.db
+        replica:
+          type: s3
+          bucket: homeops-ha
+          path: pocket-id/${HA_PEER}/db
           endpoint: $${R2_ENDPOINT}
           region: auto
