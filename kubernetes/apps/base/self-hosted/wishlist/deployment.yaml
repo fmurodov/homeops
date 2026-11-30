@@ -29,37 +29,8 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-      # Copy the database and uploads to R2 for ocivm-1's standby (#167).
+      # Copy uploads to R2 for ocivm-1's standby (#167).
       initContainers:
-        - name: litestream
-          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
-          restartPolicy: Always
-          args: [replicate, -config, /etc/litestream.yml]
-          envFrom:
-            - secretRef:
-                name: wishlist-r2-secret
-          securityContext: &sidecar-security
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            runAsNonRoot: true
-            capabilities:
-              drop: [ALL]
-            seccompProfile:
-              type: RuntimeDefault
-          resources:
-            requests:
-              cpu: 5m
-              memory: 32Mi
-            limits:
-              memory: 128Mi
-          volumeMounts:
-            - name: data
-              mountPath: /data
-              subPath: data
-            - name: litestream
-              mountPath: /etc/litestream.yml
-              subPath: litestream.yml
-              readOnly: true
         - name: uploads-sync
           image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
           restartPolicy: Always
@@ -84,7 +55,14 @@ spec:
           envFrom:
             - secretRef:
                 name: wishlist-r2-secret
-          securityContext: *sidecar-security
+          securityContext: &sidecar-security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
           resources:
             requests:
               cpu: 5m
@@ -116,6 +94,17 @@ spec:
               value: "::"
             - name: TRUSTED_PROXIES
               value: ""
+          # Litestream (next container) locks the DB; Prisma must migrate first.
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - node
+                  - -e
+                  - >-
+                    const net = require('net'); let n = 0;
+                    (function t() { net.connect(3000, '::1').on('connect', () => process.exit(0))
+                    .on('error', () => { if (++n >= 150) process.exit(1); setTimeout(t, 2000); }); })();
           startupProbe:
             tcpSocket:
               port: http
@@ -155,6 +144,27 @@ spec:
             - name: caddyfile
               mountPath: /usr/src/app/Caddyfile
               subPath: Caddyfile
+              readOnly: true
+        - name: litestream
+          image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
+          args: [replicate, -config, /etc/litestream.yml]
+          envFrom:
+            - secretRef:
+                name: wishlist-r2-secret
+          securityContext: *sidecar-security
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              subPath: data
+            - name: litestream
+              mountPath: /etc/litestream.yml
+              subPath: litestream.yml
               readOnly: true
       volumes:
         - name: data
