@@ -34,7 +34,7 @@ spec:
             - /bin/sh
             - -c
             - "[ -e /data/pocket-id.db ] || rclone copy r2:homeops-ha/pocket-id/${HA_PEER}/uploads /data/uploads"
-          env:
+          env: &rclone-env
             - name: RCLONE_CONFIG_R2_TYPE
               value: s3
             - name: RCLONE_CONFIG_R2_PROVIDER
@@ -48,7 +48,7 @@ spec:
                   key: R2_ENDPOINT
             - name: RCLONE_CACHE_DIR
               value: /tmp
-          envFrom:
+          envFrom: &r2-secret
             - secretRef:
                 name: pocket-id-r2-secret
           securityContext: &sidecar-security
@@ -69,9 +69,7 @@ spec:
         - name: restore-db
           image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
           args: [restore, -config, /etc/litestream.yml, -if-db-not-exists, /data/pocket-id.db]
-          envFrom:
-            - secretRef:
-                name: pocket-id-r2-secret
+          envFrom: *r2-secret
           securityContext: *sidecar-security
           volumeMounts:
             - name: data
@@ -84,9 +82,7 @@ spec:
           image: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
           restartPolicy: Always
           args: [replicate, -config, /etc/litestream.yml]
-          envFrom:
-            - secretRef:
-                name: pocket-id-r2-secret
+          envFrom: *r2-secret
           securityContext: *sidecar-security
           resources:
             requests:
@@ -108,23 +104,8 @@ spec:
             - /bin/sh
             - -c
             - while true; do rclone sync /uploads r2:homeops-ha/pocket-id/${HA_SELF}/uploads --s3-no-check-bucket; sleep 600; done
-          env:
-            - name: RCLONE_CONFIG_R2_TYPE
-              value: s3
-            - name: RCLONE_CONFIG_R2_PROVIDER
-              value: Cloudflare
-            - name: RCLONE_CONFIG_R2_ENV_AUTH
-              value: "true"
-            - name: RCLONE_CONFIG_R2_ENDPOINT
-              valueFrom:
-                secretKeyRef:
-                  name: pocket-id-r2-secret
-                  key: R2_ENDPOINT
-            - name: RCLONE_CACHE_DIR
-              value: /tmp
-          envFrom:
-            - secretRef:
-                name: pocket-id-r2-secret
+          env: *rclone-env
+          envFrom: *r2-secret
           securityContext: *sidecar-security
           resources:
             requests:
