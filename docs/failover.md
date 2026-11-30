@@ -27,8 +27,9 @@ Commands are for Wishlist; Pocket ID is the same in namespace `security`.
 1. Flush uploads on ocivm-1 (as above, path `wishlist/ocivm-1/uploads`).
 2. At home: `flux suspend ks wishlist`.
 3. Move home's old DB aside, or home starts on it and skips the restore:
-   `kubectl apply -f docs/failover/move-db-aside.yaml`, check its log, then
-   `kubectl -n self-hosted delete pod wishlist-move-db-aside`.
+   `kubectl apply -f docs/failover/move-db-aside-wishlist.yaml`, check its log,
+   then `kubectl -n self-hosted delete pod wishlist-move-db-aside`
+   (Pocket ID: `move-db-aside-pocket-id.yaml`).
 4. Revert the failover PR (like #1414). Merge.
 5. ocivm-1 pod gone, `litestream shut down` logged.
 6. At home: `flux resume ks wishlist`. Restore inits exit 0, new items there.
