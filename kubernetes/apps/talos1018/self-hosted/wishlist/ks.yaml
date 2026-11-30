@@ -23,6 +23,9 @@ spec:
   path: ./kubernetes/apps/talos1018/self-hosted/wishlist/app
   prune: true
   postBuild:
+    substitute:
+      HA_SELF: talos1018
+      HA_PEER: ocivm-1
     substituteFrom:
       - kind: Secret
         name: cluster-secrets

@@ -11,6 +11,15 @@ data:
         replica:
           type: s3
           bucket: homeops-ha
-          path: wishlist/db
+          path: wishlist/${HA_SELF}/db
+          endpoint: $${R2_ENDPOINT}
+          region: auto
+  restore.yml: |
+    dbs:
+      - path: /data/prod.db
+        replica:
+          type: s3
+          bucket: homeops-ha
+          path: wishlist/${HA_PEER}/db
           endpoint: $${R2_ENDPOINT}
           region: auto
