@@ -6,7 +6,7 @@ Read `README.md` and `kubernetes/README.md` first. Main branch `master`.
 | Cluster | Talos | Flux | Tools |
 |---|---|---|---|
 | `talos1018` (home, 3 nodes) | `talos/talos1018/` | `kubernetes/clusters/talos1018` → `apps/talos1018` | default contexts |
-| `ocivm-1` (OCI, 1 arm64 node) | `talos/ocivm-1/` | `kubernetes/clusters/ocivm-1` → `apps/ocivm-1` | always `--talosconfig ~/.talos/ocivm-1` / `--kubeconfig ~/.kube/ocivm-1` |
+| `ocivm-1` (OCI, 1 arm64 node) | `talos/ocivm-1/` | `kubernetes/clusters/ocivm-1` → `apps/ocivm-1` | always `--talosconfig ~/.talos/ocivm-1` / `--kubeconfig ~/.kube/ocivm-1` (both on its NetBird IPv6) |
 
 Versions: `talos/<cluster>/generate.sh` (Talos, Kubernetes) and the HelmReleases.
 
