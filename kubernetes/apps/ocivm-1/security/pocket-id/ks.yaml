@@ -10,6 +10,9 @@ spec:
     provider: sops
     secretRef:
       name: sops-age
+  dependsOn:
+    - name: local-path-provisioner
+      namespace: flux-system
   interval: 1h
   retryInterval: 1m
   timeout: 5m
@@ -18,7 +21,8 @@ spec:
     name: flux-system
   path: ./kubernetes/apps/ocivm-1/security/pocket-id/app
   prune: true
-  wait: true
+  # The local-path PVC stays Pending until the standby first runs.
+  wait: false
   postBuild:
     substitute:
       HA_SELF: ocivm-1

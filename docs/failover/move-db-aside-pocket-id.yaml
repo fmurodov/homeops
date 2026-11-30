@@ -1,7 +1,7 @@
 ---
-# Failback step 3 (docs/failover.md): renames home's old Pocket ID DB so the
-# pod restores ocivm-1's copy on start. Nothing is deleted. Scale the app to 0
-# (and suspend its ks) first: the volume is RWO.
+# docs/failover.md step 2: renames the target's old Pocket ID DB so the
+# pod restores the other side's copy on start. Nothing is deleted. Run it
+# with the app at 0 replicas and its ks suspended: the volume is RWO.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -25,7 +25,7 @@ spec:
         - |
           set -e
           cd /data
-          suffix=pre-failback-$(date -u +%Y%m%dT%H%M%SZ)
+          suffix=pre-failover-$(date -u +%Y%m%dT%H%M%SZ)
           for f in pocket-id.db pocket-id.db-wal pocket-id.db-shm .pocket-id.db-litestream; do
             if [ -e "$f" ]; then mv "$f" "$f.$suffix"; fi
           done
