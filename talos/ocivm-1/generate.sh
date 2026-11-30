@@ -52,5 +52,7 @@ talosctl gen config ocivm-1 "https://[$NODE]:6443" \
     --force
 
 # Its own context, so a command meant for ocivm-1 can't reach talos1018.
-talosctl --talosconfig "$OUTPUT/talosconfig" config endpoint "$NODE"
-talosctl --talosconfig "$OUTPUT/talosconfig" config node "$NODE"
+# NetBird works from anywhere; the public address only from home (firewall.yaml).
+NETBIRD=fd49:a02e:1c7:0:9290:55dc:5fd0:38bc
+talosctl --talosconfig "$OUTPUT/talosconfig" config endpoint "$NETBIRD"
+talosctl --talosconfig "$OUTPUT/talosconfig" config node "$NETBIRD"
