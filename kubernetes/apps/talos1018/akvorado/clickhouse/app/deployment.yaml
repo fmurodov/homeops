@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: clickhouse
-          image: clickhouse/clickhouse-server:26.10@sha256:cb030c0616aa80d8daf03033ba68d6297a1c86735b142a8e82b96f4cf119ec98
+          image: clickhouse/clickhouse-server:26.11@sha256:75d29438e179971ced4dddf72e3afcf04a45862e98b51b7bb2017b76075155ee
           env:
             - name: CLICKHOUSE_SKIP_USER_SETUP
               value: "1"
