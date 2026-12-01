@@ -1,6 +1,6 @@
 # Disaster recovery runbook
 
-Start with the row that matches what happened. Every procedure here only
+Start with the row that matches what happened. Sections 1-4 are talos1018. Every procedure here only
 **reads** backups: nothing writes to B2, and the drills never touch the
 production volumes.
 
@@ -10,6 +10,7 @@ production volumes.
 | The cluster is gone, I need the files | [2. Restore a volume without the cluster](#2-restore-a-volume-without-the-cluster) | ~7-8 min per 7 GiB volume on the Mac |
 | etcd lost quorum, the control plane won't come back | [3. Restore etcd from a snapshot](#3-restore-etcd-from-a-snapshot) | ~25 s to download, decrypt and check the snapshot |
 | Wishlist or Pocket ID must move to ocivm-1 (or back) | [failover.md](failover.md) | ~15 min each way |
+| ocivm-1 is broken or gone | [5. ocivm-1](#5-ocivm-1) | not drilled |
 | Nothing is broken, it's drill time | [4. Quarterly drill](#4-quarterly-drill) | about 1 hour |
 
 ## What you need
@@ -274,6 +275,25 @@ October.
 - [ ] Cleanup: `dr-drill` gone, no restored volumes left, `~/dr` deleted,
       production pods unchanged.
 - [ ] Add a row per volume to the drill log below.
+
+## 5. ocivm-1
+
+Nothing on ocivm-1 is the only copy of anything important: Wishlist and Pocket ID live at home
+with their standby data in R2 ([failover.md](failover.md)), dashboards and config are in git.
+What a rebuild loses: metrics and logs history, Grafana's local state, BOINC progress, and the
+RIPE Atlas probe key (on its PVC; a new key means re-registering the probe).
+
+The whole boot volume (Talos, etcd, every local-path PVC) has an OCI backup every Sunday 03:00,
+kept 4 weeks (fmurodov-tf `oci_core_volume_backup_policy.weekly`).
+
+- **Bad config, VM fine:** fix in git. If Talos itself won't come back, restore the boot volume
+  (below) or reinstall per `talos/ocivm-1/README.md` "Install".
+- **Want the data back:** OCI console, boot volume backup → *Restore Boot Volume*, then on the
+  instance *Replace boot volume* with it. fmurodov-tf ignores the boot source, so no tf change.
+- **VM gone:** merge an fmurodov-tf change that recreates the instance (the VM has
+  `prevent_destroy`), then the README install, or the boot volume restore above.
+
+If an app running on ocivm-1 is active at the time, fail it back first ([failover.md](failover.md)).
 
 ## Drill log
 

@@ -106,49 +106,19 @@ OOMKilled — which is exactly how this was found.
 
 ## Retention
 
-All four resolutions are kept for **1 year** (`8760h`). One year of high-fidelity
-flows is worth more here than five years of a 1:512 sample, and both cost about
-the same volume — so the storage budget goes into [sampling](#sampling) instead of
-into time. See [what it costs](#what-it-costs) for what that works out to at the
-sampling rate actually in use.
+All four resolutions are kept for **1 year** (`8760h`); the storage budget goes into
+[sampling](#sampling) instead. The rollups still decide how fast a year-wide query answers.
 
-Akvorado sizes the ClickHouse partition interval from the TTL (TTL/50), aiming at
-~50 partitions per table. The rollups no longer earn their place on retention —
-they all expire together now — but they still decide how fast a year-wide query
-answers, so they stay.
+Changing a TTL keeps the data (`ALTER TABLE ... MODIFY TTL`), but `ALTER` cannot change
+`PARTITION BY`, so the partition key stays derived from the **old** TTL (TTL/50) and nothing
+warns. After any TTL change, check `SHOW CREATE TABLE flows`: `toIntervalSecond(N)` should be
+the new TTL / 50. The tables were rebuilt for this on 2026-08-22 (7.3-day partitions).
 
-**Changing a TTL does not lose data.** Akvorado issues `ALTER TABLE ... MODIFY
-TTL` and logs `raw flows table already exists, skip migration`; every row
-survives. Verified on `2026.8.0` when these four TTLs were raised.
-
-> [!WARNING]
-> `ALTER` cannot change `PARTITION BY`, so a TTL change leaves **the partition
-> key derived from the old TTL**, and nothing warns you. After the raise to
-> `8760h` the tables kept their 3.36h / 14.4h / 43.2h intervals (old TTL / 50)
-> against the 7.3 days the new TTL implies — `flows` was heading for ~2,600
-> partitions instead of ~50, invisibly, until the year filled.
->
-> Check it after any TTL change: `SHOW CREATE TABLE flows`, and compare
-> `toIntervalSecond(N)` against the new TTL divided by 50.
-
-All four tables were dropped and rebuilt on 2026-08-22 to pick up the correct
-key, so they now partition at 7.3 days and expire at 1 year — 50 partitions each.
-The stored history went with them, which was cheap at 20 hours and would not have
-been later; it also spanned three sampling regimes, so it was not worth keeping.
-
-Rebuilding is the one operation here that does lose flows, and the order matters.
-`flows` is the hub: the three rollup consumers and `exporters_consumer` read from
-it, while `flows_<schemahash>_raw_consumer` writes into it from a `Null`-engine
-table. **Drop the materialized views before the tables**, keep the five
-dictionaries, then restart the orchestrator — its migration is existence-based,
-so it recreates whatever is missing.
-
-Scale the outlet to zero first and back up afterwards. Kafka keeps buffering and
-the consumer-group offset survives, so no live flows are lost across the window —
-only the already-stored history. Expect transient `cannot open geo database`
-afterwards: the GeoIP databases sit in an `emptyDir` and are re-fetched on every
-pod start. Confirm recovery with `countIf(SrcAS != 0)` rather than by listing the
-directory — the outlet image is distroless and has no `ls`.
+Rebuilding loses the stored history, and the order matters: scale the outlet to zero, **drop the
+materialized views before the tables**, keep the five dictionaries, restart the orchestrator (its
+migration recreates whatever is missing), scale the outlet back. Kafka buffers in between, so no
+live flows are lost. Transient `cannot open geo database` afterwards is the GeoIP re-fetch; confirm
+with `countIf(SrcAS != 0)`.
 
 ## Before this can reconcile
 
@@ -165,110 +135,32 @@ just with no AS or geo columns.
 
 ## Sampling
 
-The gateway samples. UniFi Network → Settings → CyberSecure → Traffic Logging:
+UniFi Network → Settings → CyberSecure → Traffic Logging: IPFIX (v10) on all 7 networks,
+**Sampling Mode Random, Sampling Rate 16**, timeout 5 minutes, refresh 20 packets.
 
-| Setting | Value |
-| --- | --- |
-| NetFlow (IPFIX) | enabled on all 7 networks |
-| Version | 10 (IPFIX) |
-| **Sampling Mode** | **Random** |
-| **Sampling Rate** | **16** |
-| Timeout Rate | 5 minutes |
-| Refresh Rate | 20 packets |
-
-**The rate is never advertised in the export** — every record arrives with
-`SamplingRate = 1`, in Random mode exactly as in Hash. Left uncorrected, Akvorado
-reports raw counts and understates every byte and packet figure by 16x.
-
-`core.default-sampling-rate: 16` supplies the missing number. It and the UniFi setting
-are two halves of the same value: change one without the other and every byte figure
-is silently scaled by the ratio. Verify the export still advertises nothing:
+**The rate is never advertised in the export** (every record has `SamplingRate = 1`), so
+`core.default-sampling-rate: 16` supplies it. The two are halves of one value: change one without
+the other and every byte figure is silently scaled. Check the export still advertises nothing:
 
 ```bash
 kubectl -n akvorado exec deploy/akvorado-clickhouse -- clickhouse-client --query "SELECT DISTINCT SamplingRate FROM flows"
 ```
 
-If that ever returns something other than 1, UniFi has started advertising its own
-rate and `default-sampling-rate` is unused.
+If that returns anything other than 1, UniFi advertises its own rate and `default-sampling-rate` is unused.
 
-### Why Random, and why 16
+Why these values (measured 2026-08-22):
 
-The gateway ran **Hash at 1:512** until 2026-08-22. Both halves of that were wrong for
-this network.
+- **Not Hash.** Hash mode selects whole flows by 5-tuple: a flow is exported in full or not at all.
+  Four test downloads (168 MiB) produced zero records at Hash 1:512.
+- **1:16** because the inlet sees well under 1 packet/s and drops nothing; finer sampling only costs disk.
+- **No inter-VLAN flows** at any rate: the gateway doesn't export routed VLAN-to-VLAN traffic. Use
+  Hubble for east-west.
+- **NTP is ~98% of records** (the public chrony service). Keep that in mind reading any console view.
 
-In **Hash** mode the selector runs over flow-invariant header fields, so every packet
-of a 5-tuple hashes the same way: a flow is either exported in full or missing
-entirely. It is not a 1-in-512 sample of each flow's packets. Measured with four
-controlled downloads through `ppp0`, varying rate (1.6 to 119 Mbps), duration (7s to
-120s), destination AS and protocol:
-
-| Test | Size | Rate | Duration | Records |
-| --- | --- | --- | --- | --- |
-| A | 100 MiB | 119 Mbps | 7.1s | 0 |
-| B | 20 MiB | 12 Mbps | 13.7s | 0 |
-| C | 24 MiB | 1.6 Mbps | 120.1s | 0 |
-| D | 25 MiB | 25 Mbps | 8.2s | 0 |
-
-168 MiB, ~120k packets, **zero records**. Per-packet sampling at 1:512 would have
-produced ~235. Four independent flows each missing is exactly what hash selection
-predicts — `(511/512)^4` is 99.2%.
-
-That distortion reached every view the console offered. Aggregate totals were sound
-once scaled, because they average over very many flows, but anything scoped to one
-host, one session or one short window was present at full weight or absent entirely on
-a 1-in-512 coin flip.
-
-Two things it did **not** explain, contrary to what this file claimed until
-2026-08-22:
-
-- **Zero inter-VLAN records is architectural, not sampling.** At 1:16 Random,
-  **713,468 of 713,468 records still have `ppp0` on one side** — no internal↔internal
-  flows at all, across seven VLANs. Sampling that fine would have surfaced them if the
-  gateway exported them. It does not export routed VLAN-to-VLAN traffic, so this is
-  the hardware-offload explanation originally dismissed. East-west visibility has to
-  come from [Hubble](../kube-system/cilium), not from here.
-- **NTP got worse, not better.** The public [chrony](../network/chrony) service is now
-  **97.7% of all records**, up from 92% under Hash. Per-packet selection represents
-  the dominant flow proportionally, so it crowds out everything else harder. Non-NTP
-  traffic is 2.25% of the store, which is worth knowing before reading any console
-  view — or any storage estimate below.
-
-**Random** fixes the mode: selection becomes per-packet, large flows are represented
-proportionally, and `default-sampling-rate` is valid per-flow rather than only in
-aggregate. **1:16** then buys back fidelity that was never being spent on anything —
-the inlet receives 0.078 packets/s and drops nothing, so 1:512 was reserving headroom
-this network has no use for. A 1 MB transfer now lands ~45 samples instead of a coin
-flip.
-
-### What it costs
-
-Measured on the live stack across the 2026-08-22 switchover:
-
-| | Hash 1:512 | Random 1:16 |
-| --- | --- | --- |
-| Flow records | 86/min | 3,284/min |
-| `flows` on disk | ~13 bytes/row | ~13 bytes/row |
-
-**38x more records, not the 32x the rate change alone implies** — Random also picks up
-the flows Hash was discarding wholesale. Against a **30 GiB** volume, and allowing for
-the overnight lull (the Hash-era daily average ran ~11% below its midday rate):
-
-| | Raw | With the three rollups |
-| --- | --- | --- |
-| Per day | ~55 MB | ~75 MB |
-| 1 year of [retention](#retention) | ~19 GiB | **~25 GiB** |
-
-> [!WARNING]
-> That is ~84% of the volume, and ClickHouse wants free space to merge into. 1:16 and
-> a 1-year TTL on all four resolutions fit, but with little margin for traffic growth.
-> If it turns out too tight, the levers are 1:32 (roughly halves it), a shorter TTL on
-> the raw table with the rollups kept long, or a larger PVC — and the first two are
-> much cheaper decided early, per the TTL warning above.
-
-For reference, raw growth scales close to linearly with the rate: ~1.4 MB/day at
-1:512, ~11 MB/day at 1:64, ~55 MB/day at 1:16, and ~717 MB/day at 1:1 — full capture
-would need ~256 GiB for a year and is not on the table without growing the PVC by an
-order of magnitude.
+Cost at 1:16: ~3,300 records/min, ~13 bytes/row, ~75 MB/day with rollups, so **~25 GiB per year on
+the 30 GiB volume** (~84%, little margin; ClickHouse needs free space to merge). Levers if it gets
+tight: 1:32 (about half), a shorter TTL on the raw table only, or a larger PVC. Decide early, per the
+partition-key trap above.
 
 ## Grafana
 
