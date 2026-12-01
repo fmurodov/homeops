@@ -9,6 +9,14 @@ on:
     branches: ["**"]
     tags-ignore: ["*"]
 
+env:
+  # renovate: datasource=github-releases depName=mikefarah/yq
+  YQ_VERSION: v4.54.3
+  # renovate: datasource=github-releases depName=yannh/kubeconform
+  KUBECONFORM_VERSION: v0.8.0
+  # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize
+  KUSTOMIZE_VERSION: v5.8.3
+
 jobs:
   manifests:
     permissions:
@@ -17,12 +25,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup yq
-        uses: fluxcd/pkg/actions/yq@3a999db026f7c9e0a9c91083bbc071cec61e415c # main
-      - name: Setup kubeconform
-        uses: fluxcd/pkg/actions/kubeconform@3a999db026f7c9e0a9c91083bbc071cec61e415c # main
-      - name: Setup kustomize
-        uses: fluxcd/pkg/actions/kustomize@3a999db026f7c9e0a9c91083bbc071cec61e415c # main
+      # curl --retry-all-errors: GitHub release downloads sometimes fail with HTTP 618
+      - name: Install yq, kubeconform and kustomize
+        run: |
+          dl() { curl -fsSL --retry 6 --retry-all-errors "$@"; }
+          gh=https://github.com
+          cd "$(mktemp -d)"
+          dl -O "$gh/mikefarah/yq/releases/download/$YQ_VERSION/yq_linux_amd64"
+          dl "$gh/mikefarah/yq/releases/download/$YQ_VERSION/checksums-bsd" | grep '^SHA256 (yq_linux_amd64)' | sha256sum -c -
+          dl -O "$gh/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION/kubeconform-linux-amd64.tar.gz"
+          dl "$gh/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION/CHECKSUMS" | grep ' kubeconform-linux-amd64.tar.gz$' | sha256sum -c -
+          kustomize="$gh/kubernetes-sigs/kustomize/releases/download/kustomize%2F$KUSTOMIZE_VERSION"
+          dl -O "$kustomize/kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz"
+          dl "$kustomize/checksums.txt" | grep " kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz$" | sha256sum -c -
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+          tar xzf "kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" kustomize
+          sudo install -m 0755 yq_linux_amd64 /usr/local/bin/yq
+          sudo install -m 0755 kubeconform kustomize /usr/local/bin/
+          yq --version && kubeconform -v && kustomize version
       - name: Setup yamllint
         run: pip install yamllint
       - name: Validate manifests

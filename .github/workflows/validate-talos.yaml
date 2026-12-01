@@ -28,8 +28,8 @@ jobs:
       - name: Install talosctl
         run: |
           base="https://github.com/siderolabs/talos/releases/download/${TALOSCTL_VERSION}"
-          curl -fsSLO "$base/talosctl-linux-amd64"
-          curl -fsSL "$base/sha256sum.txt" | grep ' talosctl-linux-amd64$' | sha256sum -c -
+          curl -fsSLO --retry 6 --retry-all-errors "$base/talosctl-linux-amd64"
+          curl -fsSL --retry 6 --retry-all-errors "$base/sha256sum.txt" | grep ' talosctl-linux-amd64$' | sha256sum -c -
           sudo install -m 0755 talosctl-linux-amd64 /usr/local/bin/talosctl
           talosctl version --client
 
