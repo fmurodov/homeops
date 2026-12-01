@@ -19,9 +19,9 @@
 # limitations under the License.
 
 # Prerequisites
-# - yq v4.34
-# - kustomize v5.3
-# - kubeconform v0.6
+# - yq v4
+# - kustomize v5
+# - kubeconform v0.6+
 
 set -o errexit
 set -o pipefail
@@ -63,7 +63,7 @@ fi
 
 echo "INFO - Downloading Flux OpenAPI schemas"
 mkdir -p /tmp/flux-crd-schemas/master-standalone-strict
-curl -sL https://github.com/fluxcd/flux2/releases/latest/download/crd-schemas.tar.gz | tar zxf - -C /tmp/flux-crd-schemas/master-standalone-strict
+curl -fsSL --retry 6 --retry-all-errors https://github.com/fluxcd/flux2/releases/latest/download/crd-schemas.tar.gz | tar zxf - -C /tmp/flux-crd-schemas/master-standalone-strict
 
 find . -type f -name '*.yaml' -print0 | while IFS= read -r -d $'\0' file;
   do
