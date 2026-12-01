@@ -65,11 +65,12 @@ clusterDNS:
   - fd00:1018:2000::a
 # EPHEMERAL is a fixed 100 GiB holding little besides the image store.
 # GC starts below kubelet's imagefs eviction threshold (15% free), which
-# the default 85% would race.
+# the default 85% would race. 72h: old Ollama versions (~10 GB each on disk)
+# piled up to 83% on the node running it.
 config:
   imageGCHighThresholdPercent: 75
   imageGCLowThresholdPercent: 65
-  imageMaximumGCAge: 168h
+  imageMaximumGCAge: 72h
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
