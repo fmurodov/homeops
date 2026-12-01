@@ -258,8 +258,7 @@ read-only key.
    ```
 
 3. Follow the Talos disaster recovery guide, then
-   `talosctl -n <first control plane> bootstrap --recover-from=./db.snapshot`
-   (see `talos/talos1018/README.md`).
+   `talosctl -n fd6d:cefe:ddc3:5:10:18:6:91 bootstrap --recover-from=./db.snapshot`.
 4. `rm -f db.snapshot snap.age` afterwards: the snapshot holds every Secret in
    the cluster.
 

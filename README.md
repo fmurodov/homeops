@@ -6,10 +6,10 @@
 
 GitOps for two Talos Linux Kubernetes clusters, deployed by Flux CD.
 
-| Cluster | Where | Nodes |
-|---|---|---|
-| `talos1018` | home | 3 control-plane nodes, dual-stack, IPv6-primary |
-| `ocivm-1` | Oracle Cloud | 1 arm64 VM, IPv6-first |
+| Cluster | Where | Nodes | Network |
+|---|---|---|---|
+| `talos1018` | home | 3 amd64, all control plane | dual-stack, IPv6 first; pods on routed GUAs |
+| `ocivm-1` | Oracle Cloud | 1 arm64 VM, control plane | dual-stack, IPv6 first; pods on ULAs, masqueraded |
 
 ```
 talos/<cluster>/          # Talos patches + generate.sh (clusterconfig/ is generated)
@@ -19,12 +19,13 @@ kubernetes/
 ├── apps/base/            # Manifests shared by both clusters
 └── components/           # Cluster secrets and shared Kustomize components
 scripts/                  # validate.sh (also the pre-commit hook)
-docs/                     # Runbooks
+docs/                     # Runbooks: disaster recovery, failover to ocivm-1
 ```
 
 - Platform: Cilium (native routing, LB IPAM, Gateway API), cert-manager, Longhorn on talos1018 (backups to B2), local-path on ocivm-1
 - Secrets: SOPS + age, one key per cluster
-- Updates: Renovate; CI validates every push
+- Updates: Renovate, one Talos and one Kubernetes PR per cluster; tuppr rolls them out
+- CI validates every push
 
 See [kubernetes/README.md](kubernetes/README.md), [talos/talos1018/README.md](talos/talos1018/README.md) and [talos/ocivm-1/README.md](talos/ocivm-1/README.md).
 

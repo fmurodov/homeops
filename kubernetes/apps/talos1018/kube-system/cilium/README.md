@@ -1,20 +1,8 @@
-# Cilium CNI Controller
+# Cilium (talos1018)
 
-This directory manages Cilium installation via Flux CD.
-
-Bootstrap installs Cilium by hand with `helm install` (see `talos/talos1018/README.md`); Flux then adopts the
-release. Values: `kubernetes/apps/base/kube-system/cilium/app/values.yaml` (shared) plus `app/values.yaml` here.
-Upgrades: bump the version in the base `helmrelease.yaml`.
-
-## Configuration
-
-Key features enabled:
-- Dual-stack IPv4/IPv6 support (IPv6-primary)
-- L2 announcements for LoadBalancer IPs
-- Hubble observability (relay and UI)
-- Gateway API access logs (see below)
-- Native routing (direct node routes, no tunnel)
-- IPv4 masquerading; pods use global IPv6 addresses, not masqueraded
+Installed by hand at bootstrap (`talos/talos1018/README.md`), then adopted by Flux. Values: the shared
+`kubernetes/apps/base/kube-system/cilium/app/values.yaml` plus `app/values.yaml` here; L2 policy and LB pools
+in `config/`. Upgrade by bumping the base `helmrelease.yaml` (both clusters).
 
 ## Pod addressing
 
@@ -56,8 +44,7 @@ while this cluster queries VictoriaLogs. The installed VictoriaLogs Explorer
 
 Non-obvious bits:
 
-- The GatewayClass stays Helm-owned deliberately — Cilium tears down a
-  Gateway's Service and CiliumEnvoyConfig if its GatewayClass disappears.
+- The GatewayClass stays Helm-owned: Cilium tears down a Gateway's Service and CiliumEnvoyConfig if its GatewayClass disappears.
 - The config lives in `config/` because that Kustomization waits on the
   HelmRelease, so Cilium's CRDs exist before it is applied. The cost is a brief
   `Accepted=False` on the GatewayClass during a first apply, which is cosmetic:
@@ -85,8 +72,3 @@ Non-obvious bits:
 Bootstrap is unaffected: the manual `helm install` uses only the values files,
 which this does not touch, and without the Gateway API CRDs the chart renders no
 GatewayClass, making the post-render a no-op.
-
-## Related Resources
-
-L2 announcement policies and IP pools are in the same directory:
-- `kubernetes/apps/talos1018/kube-system/cilium/`
