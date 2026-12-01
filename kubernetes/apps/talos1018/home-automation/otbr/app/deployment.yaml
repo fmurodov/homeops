@@ -30,7 +30,7 @@ spec:
         kubernetes.io/hostname: talos-1018-1
       containers:
         - name: otbr
-          image: openthread/border-router:v2026.11.0@sha256:5ae17855e42000abce4420098c3cc0f16d8b7cf3745ee091810afad75b37d1cc
+          image: openthread/border-router:v2026.12.0@sha256:4798f4c0ddc8f80160e2fec36d3594e0910fe4f6d6e869ef3164b77acc2b0b3c
           securityContext:
             privileged: true
             capabilities:
@@ -142,7 +142,7 @@ spec:
         kubernetes.io/hostname: talos-1018-3
       containers:
         - name: otbr
-          image: openthread/border-router:v2026.11.0@sha256:5ae17855e42000abce4420098c3cc0f16d8b7cf3745ee091810afad75b37d1cc
+          image: openthread/border-router:v2026.12.0@sha256:4798f4c0ddc8f80160e2fec36d3594e0910fe4f6d6e869ef3164b77acc2b0b3c
           securityContext:
             privileged: true
             capabilities:
