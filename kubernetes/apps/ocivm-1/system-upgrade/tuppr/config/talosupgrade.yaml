@@ -1,0 +1,24 @@
+---
+# Single node: the upgrade reboots the whole cluster (a few minutes down).
+apiVersion: tuppr.home-operations.com/v1alpha1
+kind: TalosUpgrade
+metadata:
+  name: cluster
+spec:
+  talos:
+    # renovate: datasource=github-releases depName=siderolabs/talos
+    version: v1.14.6
+  policy:
+    debug: false
+  silences:
+    - matchers:
+        - name: alertname
+          matchType: "=~"
+          value: ^(NodeDown|KubePodNotReady|KubeContainerWaiting|KubeDeploymentDown|KubeDeploymentReplicasMismatch|KubeStatefulSetDown|KubeStatefulSetReplicasMismatch|KubeDaemonSetNotReady|TargetDown|KubeSchedulerDown|KubeControllerManagerDown|CoreDNSDown|ProbeFailed)$
+      maxDuration: 1h
+  healthChecks:
+    - apiVersion: v1
+      kind: Node
+      description: All nodes Ready
+      expr: status.conditions.filter(c, c.type == "Ready").all(c, c.status == "True")
+      timeout: 10m

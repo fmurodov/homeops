@@ -11,6 +11,7 @@ resources:
   - ./boinc
   - ./dev-isolated
   - ./homepage/ks.yaml
+  - ./system-upgrade
   - ./cloudflared/ks.yaml
   - ./self-hosted
   - ./security

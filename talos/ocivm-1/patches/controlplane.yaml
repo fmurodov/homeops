@@ -128,6 +128,15 @@ apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
 ---
+# Lets tuppr drive upgrades over the Talos API (os:admin is full control of
+# the node), only from its namespace.
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles:
+  - os:admin
+allowedKubernetesNamespaces:
+  - system-upgrade
+---
 apiVersion: v1alpha1
 kind: TimeSyncConfig
 bootTimeout: 2m0s
