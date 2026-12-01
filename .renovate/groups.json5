@@ -38,6 +38,7 @@
       matchFileNames: ["talos/ocivm-1/**", "kubernetes/apps/ocivm-1/**"],
       matchDatasources: ["docker"],
       matchPackageNames: ["/kubelet/"],
+      commitMessageSuffix: "[ocivm-1]",
     },
     {
       description: "Talos Group for ocivm-1",
@@ -45,6 +46,15 @@
       matchFileNames: ["talos/ocivm-1/**", "kubernetes/apps/ocivm-1/**"],
       matchDatasources: ["docker", "github-releases"],
       matchPackageNames: ["/installer/", "siderolabs/talos"],
+      commitMessageSuffix: "[ocivm-1]",
+    },
+    {
+      description: "Name talos1018 in its Talos and Kubernetes PR titles",
+      // validate-talos pins talosctl and moves with talos1018
+      matchFileNames: ["talos/talos1018/**", "kubernetes/apps/talos1018/**", ".github/workflows/validate-talos.yaml"],
+      matchDatasources: ["docker", "github-releases"],
+      matchPackageNames: ["/installer/", "siderolabs/talos", "/kubelet/"],
+      commitMessageSuffix: "[talos1018]",
     },
     {
       description: "Hold Talos minor/major releases for two weeks",

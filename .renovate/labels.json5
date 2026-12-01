@@ -34,6 +34,14 @@
       addLabels: ["renovate/github-release"],
     },
     {
+      matchFileNames: ["talos/talos1018/**", "kubernetes/apps/talos1018/**", "kubernetes/apps/base/**"],
+      addLabels: ["cluster/talos1018"],
+    },
+    {
+      matchFileNames: ["talos/ocivm-1/**", "kubernetes/apps/ocivm-1/**", "kubernetes/apps/base/**"],
+      addLabels: ["cluster/ocivm-1"],
+    },
+    {
       description: "Add Minecraft label",
       matchPackageNames: [
         "LomotHo/minecraft-bedrock",
