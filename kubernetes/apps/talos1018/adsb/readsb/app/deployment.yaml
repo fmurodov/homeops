@@ -25,7 +25,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: readsb
-          image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest-build-991@sha256:a0a6c252492e7f3a1a1f3800307cb1b2ec2989ce4bf543888c48466ad738825d
+          image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest-build-1001@sha256:180a86e59300dc69071cb19a9ab3a07a9979966e68121021a3fe50310a755cee
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
