@@ -1,6 +1,7 @@
-# Talos Kubernetes Cluster (talos1018)
+# talos1018
 
-Talos config for `talos1018`: 3 control-plane nodes (`fd6d:cefe:ddc3:5:10:18:6:91-93`, VIP `::90`), plain talosctl.
+Home cluster: 3 amd64 nodes, all control plane (`fd6d:cefe:ddc3:5:10:18:6:91-93`, VIP `::90`), managed
+by Flux from `kubernetes/clusters/talos1018`.
 
 ```
 talos1018/
@@ -102,10 +103,11 @@ talosctl apply-config -n <node> --file clusterconfig/<config>.yaml --mode=try --
 To see the rules a node is running: `talosctl -n <node> get chains -o yaml`
 (chains `ingress` and `prerouting`).
 
-## Talos upgrade
+## Upgrades
+
 tuppr drives upgrades from `kubernetes/apps/talos1018/system-upgrade/tuppr/config/`. Renovate bumps
-`TALOS_VERSION`/`KUBERNETES_VERSION` in `generate.sh` in the same PR, so regenerated configs carry the new
-installer image.
+`TALOS_VERSION`/`KUBERNETES_VERSION` in `generate.sh` in the same PR (titled `[talos1018]`), so regenerated
+configs carry the new installer image.
 
 **Merging a Talos PR is not a config-only change:** the `TalosUpgrade` is live, so the merge starts a rolling
 drain and reboot of every node. Renovate holds Talos minor/major releases for 14 days and patches for 3. During
@@ -125,44 +127,21 @@ Before merging:
 
 For a Kubernetes minor bump, check the Cilium version supports it first.
 
-Manual upgrade:
-
-```bash
-./generate.sh
-
-# renovate: datasource=github-releases depName=siderolabs/talos
-set TALOS_VERSION v1.14.7
-set TALOS_IMAGE "factory.talos.dev/metal-installer/36cd6536eaec8ba802be2d38974108359069cedba8857302f69792b26b87c010:$TALOS_VERSION"
-
-talosctl upgrade -n fd6d:cefe:ddc3:5:10:18:6:91 --image "$TALOS_IMAGE" --wait
-talosctl upgrade -n fd6d:cefe:ddc3:5:10:18:6:92 --image "$TALOS_IMAGE" --wait
-talosctl upgrade -n fd6d:cefe:ddc3:5:10:18:6:93 --image "$TALOS_IMAGE" --wait
-```
+Manual upgrade, one node at a time, with `INSTALL_IMAGE` from `generate.sh`:
+`talosctl upgrade -n <node> --image <INSTALL_IMAGE> --wait`.
 
 ## etcd backups
 
 `kubernetes/apps/talos1018/system-upgrade/talos-backup/` snapshots etcd daily at 02:30 and uploads it to its
 own B2 bucket (`talos1018-etcd`, key restricted to that bucket), encrypted to the SOPS age key.
 `EtcdBackupStale` fires when no upload has succeeded in 26h. Retention is a B2 lifecycle rule on the bucket,
-not anything in this repo: every snapshot has a unique name, so it needs "days from uploading to hiding" set —
+not anything in this repo: every snapshot has a unique name, so it needs "days from uploading to hiding" set;
 "keep prior versions" alone never expires anything.
 
-To restore after losing etcd quorum (see Talos' disaster recovery guide first):
-
-```bash
-age -d -i <age-key-file> -o db.snapshot talos1018-<timestamp>.snap.age
-```
-
-```bash
-talosctl -n fd6d:cefe:ddc3:5:10:18:6:91 bootstrap --recover-from=./db.snapshot
-```
+Restoring: `docs/disaster-recovery.md` section 3.
 
 ## System extensions
 
 The installer image in `generate.sh` is an Image Factory schematic with intel-ucode, iscsi-tools and
 util-linux-tools. After changing the extensions, create the new schematic at https://factory.talos.dev and
-replace the ID in `generate.sh` and in the upgrade command above.
-
-## Cilium upgrade
-
-Bump the version in `kubernetes/apps/base/kube-system/cilium/app/helmrelease.yaml` (both clusters).
+replace the ID in `generate.sh`.

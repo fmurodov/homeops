@@ -1,8 +1,7 @@
 # ocivm-1
 
-Single-node Talos cluster on the Oracle Cloud VM (homeops-project#90), managed
-by Flux from `kubernetes/clusters/ocivm-1`. The VM, network and addresses are
-in fmurodov-tf.
+Oracle Cloud cluster: 1 arm64 VM, control plane, managed by Flux from
+`kubernetes/clusters/ocivm-1`. The VM, network and addresses are in fmurodov-tf.
 
 ```
 ocivm-1/
@@ -58,5 +57,5 @@ Flux then takes over Cilium and CoreDNS.
 ## Upgrades
 
 tuppr upgrades Talos and Kubernetes from `kubernetes/apps/ocivm-1/system-upgrade/tuppr/config/`.
-Renovate opens separate `talos ocivm-1` and `kubernetes ocivm-1` PRs. The only node reboots, so
+Renovate opens separate `talos ocivm-1` and `kubernetes ocivm-1` PRs (titled `[ocivm-1]`). The only node reboots, so
 everything on it is down for a few minutes.
