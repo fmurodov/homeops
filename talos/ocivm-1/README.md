@@ -54,3 +54,9 @@ not boot on OCI.
    then `kubectl apply -k kubernetes/clusters/ocivm-1/flux-system`.
 
 Flux then takes over Cilium and CoreDNS.
+
+## Upgrades
+
+tuppr upgrades Talos and Kubernetes from `kubernetes/apps/ocivm-1/system-upgrade/tuppr/config/`.
+Renovate opens separate `talos ocivm-1` and `kubernetes ocivm-1` PRs. The only node reboots, so
+everything on it is down for a few minutes.
