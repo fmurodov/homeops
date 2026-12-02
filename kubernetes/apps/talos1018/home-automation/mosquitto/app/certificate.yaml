@@ -11,3 +11,6 @@ spec:
     kind: ClusterIssuer
   dnsNames:
     - "mqtt.${CLUSTER_DOMAIN}"
+  privateKey:
+    algorithm: ECDSA
+    size: 256
