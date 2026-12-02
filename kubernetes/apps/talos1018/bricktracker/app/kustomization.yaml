@@ -11,3 +11,9 @@ resources:
   - bricktracker-secret.sops.yaml
   - configmap.yaml
   - httproute.yaml
+  - rebrickable-diff-secret.sops.yaml
+  - rebrickable-diff-cronjob.yaml
+configMapGenerator:
+  - name: rebrickable-diff
+    files:
+      - rebrickable-diff.py
