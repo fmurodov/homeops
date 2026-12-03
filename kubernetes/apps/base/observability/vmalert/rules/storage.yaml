@@ -19,7 +19,10 @@ groups:
           summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has less than 3% free"
 
       - alert: KubePVCPending
-        expr: 'kube_persistentvolumeclaim_status_phase{phase="Pending"} == 1'
+        # Only claims a pod uses: WaitForFirstConsumer standbys at 0 replicas stay Pending by design.
+        expr: >-
+          kube_persistentvolumeclaim_status_phase{phase="Pending"} == 1
+          and on (namespace, persistentvolumeclaim) kube_pod_spec_volumes_persistentvolumeclaims_info
         for: 10m
         labels:
           severity: warning
