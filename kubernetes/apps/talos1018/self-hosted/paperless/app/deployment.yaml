@@ -42,6 +42,9 @@ spec:
                   key: PAPERLESS_SECRET_KEY
             - name: PAPERLESS_URL
               value: https://paperless.${CLUSTER_DOMAIN}
+            # Homepage's widget calls the Service; PAPERLESS_URL's host is still allowed.
+            - name: PAPERLESS_ALLOWED_HOSTS
+              value: paperless.self-hosted.svc.cluster.local
             - name: PAPERLESS_PORT
               value: "8000"
             - name: PAPERLESS_TIME_ZONE
