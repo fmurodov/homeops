@@ -23,3 +23,10 @@ can't be changed: converting means a new tunnel and repointed DNS.
 2. A `hostname:` rule in the cluster's `configmap.yaml` (listed by name, no wildcard, so a stray proxied
    record publishes nothing).
 3. The name in `tunnel_subdomains` in fmurodov-tf, pointing at the cluster's tunnel.
+
+## ifconfig tunnel
+
+`ip.${DOMAIN}` has its own tunnel, `ifconfig`, with a connector in both clusters (`base/cloudflared-ip`),
+so it answers while either cluster is up. Its `TUNNEL_TOKEN` (same in both clusters) is
+`base64({"a": account id, "t": tunnel id, "s": TunnelSecret})`, with output `cloudflare_tunnel_ifconfig`
+and GitLab CI variable `cloudflared_ifconfig_tunnel_secret`.

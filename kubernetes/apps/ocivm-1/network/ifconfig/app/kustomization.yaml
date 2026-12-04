@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
-# talos1018's ifconfig, one replica, internal only; plain HTTP too, for curl.
+# One replica; internal, plus public through the ifconfig tunnel.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: network
@@ -44,9 +44,19 @@ patches:
       kind: PodDisruptionBudget
       metadata:
         name: ifconfig
-  - patch: |
-      $patch: delete
-      apiVersion: gateway.networking.k8s.io/v1
+  # Public via the ifconfig tunnel only (homeops-project#168): no dn42 here.
+  - target:
       kind: HTTPRoute
-      metadata:
-        name: ifconfig
+      name: ifconfig
+    patch: |
+      - op: replace
+        path: /spec/parentRefs
+        value:
+          - name: internet-gateway
+            namespace: network
+            sectionName: https-external
+      - op: replace
+        path: /spec/hostnames
+        value: ["ip.${DOMAIN}"]
+      - op: remove
+        path: /metadata/annotations

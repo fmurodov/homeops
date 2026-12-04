@@ -13,5 +13,6 @@ resources:
   - ./homepage/ks.yaml
   - ./system-upgrade
   - ./cloudflared/ks.yaml
+  - ./cloudflared-ip/ks.yaml
   - ./self-hosted
   - ./security

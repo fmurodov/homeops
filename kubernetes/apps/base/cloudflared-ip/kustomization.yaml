@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# Connector for the ifconfig tunnel, run in both clusters so ip.${DOMAIN}
+# answers while either is up (homeops-project#168). Each cluster adds the
+# shared token as cloudflared-ip-secret.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudflared
+resources:
+  - configmap.yaml
+  - deployment.yaml
