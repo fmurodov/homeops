@@ -13,4 +13,4 @@ spec:
     - "mqtt.${CLUSTER_DOMAIN}"
   privateKey:
     algorithm: ECDSA
-    size: 256
+    size: 384
