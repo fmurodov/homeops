@@ -133,7 +133,7 @@ Manual upgrade, one node at a time, with `INSTALL_IMAGE` from `generate.sh`:
 ## etcd backups
 
 `kubernetes/apps/talos1018/system-upgrade/talos-backup/` snapshots etcd daily at 02:30 and uploads it to its
-own B2 bucket (`talos1018-etcd`, key restricted to that bucket), encrypted to the SOPS age key.
+own B2 bucket (`talos1018-etcd`, key restricted to that bucket), encrypted to the old X25519 admin key (talos-backup takes no post-quantum recipient).
 `EtcdBackupStale` fires when no upload has succeeded in 26h. Retention is a B2 lifecycle rule on the bucket,
 not anything in this repo: every snapshot has a unique name, so it needs "days from uploading to hiding" set;
 "keep prior versions" alone never expires anything.
