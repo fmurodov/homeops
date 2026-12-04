@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudflared-ip-config
+data:
+  config.yaml: |
+    # QUIC to the edge gets no answer from OCI over IPv6.
+    protocol: http2
+    originRequest:
+      http2Origin: true
+      matchSNItoHost: true
+      noTLSVerify: true
+    ingress:
+      - hostname: "ip.${DOMAIN}"
+        service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
+      - service: http_status:404

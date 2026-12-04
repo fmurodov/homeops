@@ -13,6 +13,7 @@ resources:
 
   # Cloudflare Tunnel (public ingress)
   - ./cloudflared/ks.yaml
+  - ./cloudflared-ip/ks.yaml
 
   # TLS certificates (Let's Encrypt issuers)
   - ./cert-manager/ks.yaml
