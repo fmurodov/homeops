@@ -18,8 +18,6 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: music-assistant
-      annotations:
-        k8s.v1.cni.cncf.io/networks: network/multus-macvlan2, network/multus-macvlan3
     spec:
       automountServiceAccountToken: false
       # Otherwise the music-assistant-* Services inject MUSIC_ASSISTANT_* variables.

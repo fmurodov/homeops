@@ -59,6 +59,9 @@ spec:
               value: "true"
             - name: ENABLE_TIME_SYNC
               value: "true"
+            # The unauthenticated websocket stays off the macvlan (LAN).
+            - name: LISTEN_ADDRESS
+              value: eth0
           # TCP, not HTTP: /ws hangs plain GETs and / answers 200 even when the
           # WebSocket server is stuck, so neither proves the API is alive.
           # Loading ~35 Matter nodes from disk takes a while; the startup probe
