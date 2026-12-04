@@ -8,7 +8,7 @@ spec:
     server:
       resources:
         requests:
-          cpu: 100m
+          cpu: 25m
           memory: 512Mi
         limits:
           memory: 2Gi

@@ -17,3 +17,6 @@ patches:
       - op: replace
         path: /spec/values/persistence/storageClass
         value: local-path
+      - op: replace
+        path: /spec/values/resources/requests/cpu
+        value: 10m
