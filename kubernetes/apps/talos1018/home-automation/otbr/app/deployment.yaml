@@ -51,8 +51,11 @@ spec:
               value: "net1"
             - name: OT_THREAD_IF
               value: "wpan0"
+            # Pod network only, where the CiliumNetworkPolicy applies; not the LAN.
             - name: OT_REST_LISTEN_ADDR
-              value: "::"
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
             - name: OT_REST_LISTEN_PORT
               value: "8081"
             # Unauthenticated web UI: port-forward only, not on the LAN.
@@ -164,7 +167,9 @@ spec:
             - name: OT_THREAD_IF
               value: "wpan0"
             - name: OT_REST_LISTEN_ADDR
-              value: "::"
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
             - name: OT_REST_LISTEN_PORT
               value: "8081"
             - name: OT_WEB_LISTEN_ADDR
