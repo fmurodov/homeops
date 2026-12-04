@@ -17,3 +17,10 @@ patches:
       - op: replace
         path: /spec/ipFamilyPolicy
         value: RequireDualStack
+  - target:
+      kind: DaemonSet
+      name: chrony
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: 10m

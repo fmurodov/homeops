@@ -7,6 +7,13 @@ resources:
   - ../../../../base/kube-system/coredns
 patches:
   - target:
+      kind: Deployment
+      name: coredns
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: 10m
+  - target:
       kind: Service
       name: kube-dns
     patch: |

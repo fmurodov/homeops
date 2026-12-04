@@ -8,3 +8,6 @@ spec:
     server:
       # local-path doesn't enforce the PVC size.
       retentionDiskSpaceUsage: "8GiB"
+      resources:
+        requests:
+          cpu: 10m

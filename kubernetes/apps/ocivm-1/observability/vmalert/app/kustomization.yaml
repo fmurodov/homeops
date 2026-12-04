@@ -28,3 +28,6 @@ patches:
       - op: add
         path: /spec/values/server/extraArgs/external.label
         value: cluster=ocivm-1
+      - op: replace
+        path: /spec/values/server/resources/requests/cpu
+        value: 10m
