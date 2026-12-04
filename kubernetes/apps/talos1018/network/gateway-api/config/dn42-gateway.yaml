@@ -10,7 +10,7 @@ metadata:
     # dn42 ACME CA, HTTP-01 over this gateway's http listener
     cert-manager.io/cluster-issuer: dn42
     cert-manager.io/private-key-algorithm: ECDSA
-    cert-manager.io/private-key-size: "256"
+    cert-manager.io/private-key-size: "384"
 spec:
   gatewayClassName: cilium-ipv6-only
   infrastructure:
