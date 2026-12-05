@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from homeassistant import components
-from homeassistant.backup_restore import restore_backup
+from homeassistant.backup_restore import RestoreBackupFileContent, _extract_backup
 
 COMPONENTS = Path(components.__file__).parent
 
@@ -15,18 +15,18 @@ backup = config / "backups" / "latest.tar"
 if not backup.exists():
     sys.exit(0)
 
-(config / ".HA_RESTORE").write_text(
-    json.dumps(
-        {
-            "path": str(backup),
-            "password": os.environ["HA_BACKUP_PASSWORD"],
-            "remove_after_restore": True,
-            "restore_database": True,
-            "restore_homeassistant": True,
-        }
-    )
+# What a restore from the UI runs, without writing the password to .HA_RESTORE.
+_extract_backup(
+    config,
+    RestoreBackupFileContent(
+        backup_file_path=backup,
+        password=os.environ["HA_BACKUP_PASSWORD"],
+        remove_after_restore=True,
+        restore_database=True,
+        restore_homeassistant=True,
+    ),
 )
-restore_backup(str(config))
+backup.unlink()
 
 
 # Drop every off-site backup agent: retention or a click in this copy would
