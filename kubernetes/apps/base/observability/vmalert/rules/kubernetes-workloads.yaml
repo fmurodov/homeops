@@ -102,3 +102,14 @@ groups:
           severity: warning
         annotations:
           summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
+
+      # The runner deletes a CI pod after poll_timeout, before KubePodNotReady's
+      # 15m. About 2m while BOINC is preempted is normal (homeops-project#171).
+      - alert: CIJobPodUnschedulable
+        expr: >-
+          sum by (namespace, pod) (count_over_time(
+          (kube_pod_status_unschedulable{namespace=~"dev|dev-isolated"} == 1)[10m:1m])) >= 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "CI pod {{ $labels.namespace }}/{{ $labels.pod }} waited 3m+ for a node (not enough CPU or memory)"

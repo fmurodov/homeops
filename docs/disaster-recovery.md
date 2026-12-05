@@ -15,11 +15,14 @@ production volumes.
 
 ## What you need
 
-- **age keys**, both in Apple Passwords:
-  - post-quantum admin key (`AGE-SECRET-KEY-PQ-1...`, recipient `age1pq1cmyy3vz...`):
-    decrypts every `*.sops.yaml` in this repo, including the B2 keys.
-  - old X25519 key (`AGE-SECRET-KEY-1...`, recipient `age1kesma5f5...`): decrypts
-    the etcd snapshots, which talos-backup can only encrypt to X25519.
+- **age keys** in Apple Passwords:
+  - "SOPS age PQ flux talos1018", the admin key (`AGE-SECRET-KEY-PQ-1...`, recipient
+    `age1pq1cmyy3vz...`): decrypts every `*.sops.yaml` in this repo, including the B2 keys.
+    Stored as the talos1018 `sops-age` Secret manifest.
+  - "SOPS age PQ flux ocivm-1" (recipient `age1pq18nj49...`): ocivm-1's `sops-age`, decrypts
+    only ocivm-1 files.
+  - "SOPS age X25519 ..." (`AGE-SECRET-KEY-1...`, recipient `age1kesma5f5...`): the old keys.
+    Decrypt the etcd snapshots (talos-backup only takes X25519) and files in git history.
 - **etcd read key** `talos1018-etcd-ro`: Apple Passwords, next to the age key.
 - **Backblaze account**: login in Apple Passwords, if a key was revoked.
 - A Mac with `brew install sops age rclone jq lz4 e2fsprogs` and, for etcd,
@@ -131,7 +134,7 @@ talos1018-longhorn/1018/backupstore/volumes/<xx>/<yy>/<pvc-volume>/
 
 ### Prerequisites
 
-1. **age keys**: both keys from [What you need](#what-you-need), one per line, where sops looks on
+1. **age keys**: the PQ admin key and the old X25519 key from [What you need](#what-you-need), one per line, where sops looks on
    macOS: `~/Library/Application Support/sops/age/keys.txt` (or `export SOPS_AGE_KEY=...`).
 2. **B2 credentials**: decrypted from
    `kubernetes/apps/talos1018/longhorn/config/backup-b2-secret.sops.yaml` by the

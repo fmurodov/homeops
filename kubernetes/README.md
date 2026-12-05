@@ -15,7 +15,8 @@ components/               # cluster secrets (common = talos1018, ocivm-1) and sh
 ## Bootstrap
 
 1. Create the `sops-age` Secret in `flux-system`: the talos1018 one is stored as a manifest in the
-   password manager ("SOPS flux talos1018"), `pbpaste | kubectl apply -f -`; ocivm-1 has its own key.
+   password manager ("SOPS age PQ flux talos1018"), `pbpaste | kubectl apply -f -`; ocivm-1 has its own
+   key ("SOPS age PQ flux ocivm-1").
 2. talos1018: `flux bootstrap github --owner=fmurodov --repository=homeops --branch=master --personal --path=kubernetes/clusters/talos1018`
    (fine-grained PAT with read/write on contents and administration).
    ocivm-1: `kubectl apply -k kubernetes/clusters/ocivm-1/flux-system`.
