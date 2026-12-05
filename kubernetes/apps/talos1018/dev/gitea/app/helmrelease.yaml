@@ -80,12 +80,13 @@ spec:
           groupClaimName: groups
           adminGroup: gitea-admin
 
-    # Not headless: Cilium's TCPRoute needs a ClusterIP backend. Dual stack so
-    # the gateway's IPv4 :22 gets backends too.
+    # Not headless: Cilium's TCPRoute needs a ClusterIP backend. IPv6 only, so
+    # the gateway's IPv4 :22 stays refused.
     service:
       ssh:
         clusterIP: ""
-        ipFamilyPolicy: PreferDualStack
+        ipFamilyPolicy: SingleStack
+        ipFamilies: [IPv6]
 
     gatewayAPI:
       enabled: true
