@@ -6,6 +6,7 @@ metadata:
   name: pocket-id-litestream
 data:
   litestream.yml: |
+    addr: ":9090"
     dbs:
       - path: /data/pocket-id.db
         replica:

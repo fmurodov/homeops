@@ -6,6 +6,7 @@ metadata:
   name: wishlist-litestream
 data:
   litestream.yml: |
+    addr: ":9090"
     dbs:
       - path: /data/prod.db
         replica:

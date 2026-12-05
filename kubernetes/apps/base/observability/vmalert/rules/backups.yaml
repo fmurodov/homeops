@@ -1,0 +1,23 @@
+---
+groups:
+  - name: backups
+    rules:
+      # Wishlist and Pocket ID stream their SQLite DB to R2. Litestream keeps
+      # running when uploads fail, so watch its upload counter: it takes a
+      # snapshot every 24h, so a day without a PUT means replication stopped.
+      # Only the active cluster runs the pod, so the standby can't fire.
+      - alert: LitestreamReplicationStale
+        expr: 'increase(litestream_replica_operation_total{operation="PUT"}[26h]) == 0'
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "Litestream in {{ $labels.namespace }}/{{ $labels.pod }} has uploaded nothing to R2 for 26h"
+
+      - alert: LitestreamSyncErrors
+        expr: 'increase(litestream_sync_error_count[30m]) > 0'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Litestream sync errors for {{ $labels.db }} in {{ $labels.namespace }}/{{ $labels.pod }}"
