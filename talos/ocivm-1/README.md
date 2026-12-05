@@ -49,7 +49,8 @@ not boot on OCI.
    values from cluster-secrets filled in:
    `helm install cilium cilium/cilium -n kube-system --version <helmrelease version> -f kubernetes/apps/base/kube-system/cilium/app/values.yaml -f kubernetes/apps/ocivm-1/kube-system/cilium/app/values.yaml`,
    then `kubectl kustomize kubernetes/apps/ocivm-1/kube-system/coredns/app | kubectl apply --server-side --field-manager=kustomize-controller -f -`.
-5. Flux: create the `sops-age` secret in `flux-system` from the ocivm-1 key,
+5. Flux: create the `sops-age` secret in `flux-system` from the ocivm-1 key
+   ("SOPS age PQ flux ocivm-1" in Apple Passwords),
    then `kubectl apply -k kubernetes/clusters/ocivm-1/flux-system`.
 
 Flux then takes over Cilium and CoreDNS.
