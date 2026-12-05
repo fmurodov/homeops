@@ -20,6 +20,10 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: wishlist
+      annotations:
+        # litestream metrics (R2 replication)
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
     spec:
       automountServiceAccountToken: false
       # Otherwise the "wishlist" Service injects WISHLIST_* variables.
