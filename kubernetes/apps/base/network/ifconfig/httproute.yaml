@@ -47,6 +47,10 @@ spec:
     - name: internal-gateway
       namespace: network
       sectionName: https-internal
+    # Plain HTTP for curl; the host wins over the gateway's https redirect.
+    - name: internal-gateway
+      namespace: network
+      sectionName: http
   hostnames:
     - "ip.${CLUSTER_DOMAIN}"
   rules:

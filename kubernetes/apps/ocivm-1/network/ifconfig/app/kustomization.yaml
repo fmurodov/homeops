@@ -24,12 +24,6 @@ patches:
       name: ifconfig-internal
     patch: |
       - op: add
-        path: /spec/parentRefs/-
-        value:
-          name: internal-gateway
-          namespace: network
-          sectionName: http
-      - op: add
         path: /metadata/annotations
         value:
           gethomepage.dev/enabled: "true"
