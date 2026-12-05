@@ -104,6 +104,14 @@ original PVC name once the broken PVC is deleted. Resume Flux after the app is
 up. This variant has not been drilled; prefer copying files out of a
 `dr-drill` restore when only some data is missing.
 
+### Home Assistant test copy
+
+`home-assistant-test` (namespace of the same name) is scaled to 0. `scripts/ha-test.sh up
+[image]` starts it: it restores the newest HA backup from B2, drops the off-site backup
+locations and the schedule, and is reachable only by port-forward. It has no Multus and
+reaches only B2 and PyPI, so it can't act on devices or refresh cloud tokens. Use it to try
+an HA version or config change, and as a check of that backup.
+
 ## 2. Restore a volume without the cluster
 
 Use this when the cluster is gone and all that is left is the B2 bucket,
@@ -275,8 +283,8 @@ October.
 - [ ] Section 1 for `home-automation/home-assistant-config` and
       `self-hosted/paperless-data-rwo`: both boot, Paperless sanity check has 0 errors.
 - [ ] Section 2 for one small volume (e.g. `self-hosted/wishlist-data`).
-- [ ] `scripts/ha-test.sh up`: the HA test copy on ocivm-1 restores last night's
-      HA backup from B2 and boots; then `scripts/ha-test.sh down`.
+- [ ] `scripts/ha-test.sh up`: the HA test copy restores last night's HA backup
+      from B2 and boots; then `scripts/ha-test.sh down`.
 - [ ] Section 3 steps 1-2 (download, decrypt, `snapshot status`), then delete the files.
 - [ ] Cleanup: `dr-drill` gone, no restored volumes left, `~/dr` deleted,
       production pods unchanged.
@@ -298,11 +306,6 @@ kept 4 weeks (fmurodov-tf `oci_core_volume_backup_policy.weekly`).
   instance *Replace boot volume* with it. fmurodov-tf ignores the boot source, so no tf change.
 - **VM gone:** merge an fmurodov-tf change that recreates the instance (the VM has
   `prevent_destroy`), then the README install, or the boot volume restore above.
-
-Home Assistant has a test copy there, scaled to 0 (`scripts/ha-test.sh up [image]`). Each
-start restores the newest HA backup from B2, so it is also a check of that backup. It has
-no route and reaches only B2 and PyPI, so it can't act on devices or refresh cloud tokens;
-it is not a standby, since the devices it controls are only reachable at home.
 
 If an app running on ocivm-1 is active at the time, fail it back first ([failover.md](failover.md)).
 
