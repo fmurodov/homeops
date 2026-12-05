@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# Test copy of talos1018's Home Assistant (#167), scaled to 0. Each start
+# restores the newest backup from B2 into an empty volume; see
+# scripts/ha-test.sh.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: home-automation
+resources:
+  - ../../../../base/home-automation/home-assistant
+  - ./networkpolicy.yaml
+  - ./home-assistant-restore-secret.sops.yaml
+configMapGenerator:
+  - name: home-assistant-restore
+    files:
+      - ./restore.py
+generatorOptions:
+  disableNameSuffixHash: true
+patches:
+  - path: ./deployment-patch.yaml
