@@ -2,6 +2,18 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
+      description: "Device firmware: update the devices, then merge by hand",
+      matchFileNames: ["docs/firmware.md"],
+      automerge: false,
+      addLabels: ["firmware"],
+    },
+    {
+      description: "ithowifi tags are Version-x.y.z",
+      matchDatasources: ["github-releases"],
+      matchPackageNames: ["arjenhiemstra/ithowifi"],
+      extractVersion: "^Version-(?<version>.+)$",
+    },
+    {
       description: "kustomize release tags are prefixed with kustomize/",
       matchDatasources: ["github-releases"],
       matchPackageNames: ["kubernetes-sigs/kustomize"],
