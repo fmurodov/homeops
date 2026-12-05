@@ -12,7 +12,8 @@ floor heating, and how they reach Home Assistant.
 
 ## Modules
 
-All three run add-on firmware 3.2.0 (stable channel) and publish to the cluster broker over
+All three run the add-on firmware version in [firmware.md](firmware.md) (stable channel) and
+publish to the cluster broker over
 plaintext MQTT on port 1883. The add-on cannot do TLS; see the
 [mosquitto README](../kubernetes/apps/talos1018/home-automation/mosquitto/README.md).
 
