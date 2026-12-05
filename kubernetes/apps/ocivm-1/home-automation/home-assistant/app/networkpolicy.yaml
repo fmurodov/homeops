@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# A copy of prod's config and tokens: nothing may reach it (use port-forward),
+# and it may only reach B2 for the backup and PyPI for custom integrations'
+# requirements. No OAuth refresh, no cloud APIs, no push notifications.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: home-assistant
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: home-assistant
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchPattern: "*.backblazeb2.com"
+        - matchName: pypi.org
+        - matchName: files.pythonhosted.org
+        - matchName: wheels.home-assistant.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

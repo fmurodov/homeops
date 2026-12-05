@@ -1,0 +1,73 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home-assistant
+spec:
+  replicas: 0
+  template:
+    spec:
+      initContainers:
+        - name: fetch
+          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              [ ! -e /config/.storage ] || exit 0
+              latest=$(rclone lsf --files-only --include '*.tar' --format tp --separator ';' "b2:$HA_BACKUP_PATH" | sort | tail -n 1 | cut -d ';' -f 2)
+              echo "Fetching $latest"
+              rclone copyto "b2:$HA_BACKUP_PATH/$latest" /config/backups/latest.tar
+          env:
+            - name: RCLONE_CONFIG_B2_TYPE
+              value: b2
+            - name: RCLONE_CONFIG_B2_ACCOUNT
+              valueFrom:
+                secretKeyRef:
+                  name: home-assistant-restore-secret
+                  key: B2_KEY_ID
+            - name: RCLONE_CONFIG_B2_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: home-assistant-restore-secret
+                  key: B2_KEY
+            - name: HA_BACKUP_PATH
+              valueFrom:
+                secretKeyRef:
+                  name: home-assistant-restore-secret
+                  key: HA_BACKUP_PATH
+            - name: RCLONE_CACHE_DIR
+              value: /tmp
+          volumeMounts:
+            - name: config
+              mountPath: /config
+        # HA's own restore, as after a restore from the UI. Same image as the
+        # main container, so a test of a new version restores with it too.
+        - name: restore
+          image: ghcr.io/home-assistant/home-assistant:2026.12.0@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6
+          command: [python3, /restore/restore.py]
+          env:
+            - name: HA_BACKUP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: home-assistant-restore-secret
+                  key: HA_BACKUP_PASSWORD
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: restore
+              mountPath: /restore
+      containers:
+        - name: home-assistant
+          # Schema migrations on a slow arm64 node.
+          startupProbe:
+            failureThreshold: 120
+      volumes:
+        - name: config
+          persistentVolumeClaim: null
+          emptyDir:
+            sizeLimit: 15Gi
+        - name: restore
+          configMap:
+            name: home-assistant-restore
