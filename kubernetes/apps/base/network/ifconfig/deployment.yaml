@@ -50,10 +50,6 @@ spec:
             # the tunnel sets the default CF-Connecting-IP.
             - name: FORWARD_IP_HEADER
               value: "X-Forwarded-For"
-            # Default trusts only private ranges, but Envoy connects from a
-            # GUA pod address on talos1018. The policy admits only Envoy.
-            - name: TRUSTED_PROXIES
-              value: "*"
           livenessProbe:
             httpGet:
               path: /ip
