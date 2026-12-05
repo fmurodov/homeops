@@ -1,6 +1,7 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 # One replica; internal, plus public through the ifconfig tunnel.
+# HOSTNAME stays ip.${DOMAIN}: UptimeRobot checks it and Cloudflare picks either cluster.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: network
@@ -16,9 +17,6 @@ patches:
         value: 1
       - op: remove
         path: /spec/template/spec/topologySpreadConstraints
-      - op: replace
-        path: /spec/template/spec/containers/0/env/0/value
-        value: "ip.${CLUSTER_DOMAIN}"
   - target:
       kind: HTTPRoute
       name: ifconfig-internal
