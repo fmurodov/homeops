@@ -16,4 +16,3 @@ resources:
   - ./cloudflared-ip/ks.yaml
   - ./self-hosted
   - ./security
-  - ./home-automation

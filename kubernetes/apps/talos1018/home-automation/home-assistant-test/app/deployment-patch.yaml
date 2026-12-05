@@ -60,7 +60,7 @@ spec:
               mountPath: /restore
       containers:
         - name: home-assistant
-          # Schema migrations on a slow arm64 node.
+          # Schema migrations when testing a new version.
           startupProbe:
             failureThreshold: 120
       volumes:

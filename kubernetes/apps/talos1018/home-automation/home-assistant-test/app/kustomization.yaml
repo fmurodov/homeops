@@ -1,12 +1,13 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
-# Test copy of talos1018's Home Assistant (#167), scaled to 0. Each start
+# Test copy of Home Assistant (#167), scaled to 0, without Multus. Each start
 # restores the newest backup from B2 into an empty volume; see
 # scripts/ha-test.sh.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: home-automation
+namespace: home-assistant-test
 resources:
+  - ./namespace.yaml
   - ../../../../base/home-automation/home-assistant
   - ./networkpolicy.yaml
   - ./home-assistant-restore-secret.sops.yaml

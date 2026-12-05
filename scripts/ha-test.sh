@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Start or stop the Home Assistant test copy on ocivm-1. Each start restores
-# talos1018's newest backup from B2. Flux is suspended while it runs.
+# Start or stop the Home Assistant test copy on talos1018. Each start restores
+# the newest HA backup from B2. Flux is suspended while it runs.
 set -euo pipefail
 
-kc=(--kubeconfig "$HOME/.kube/ocivm-1")
-k=(kubectl "${kc[@]}" -n home-automation)
+k=(kubectl -n home-assistant-test)
 
 case "${1:-}" in
   up)
-    flux "${kc[@]}" suspend kustomization home-assistant
+    flux suspend kustomization home-assistant-test
     # Try a new version first, e.g. the image from a Renovate PR.
     if [ -n "${2:-}" ]; then
       "${k[@]}" set image deploy/home-assistant restore="$2" home-assistant="$2"
@@ -20,7 +19,7 @@ case "${1:-}" in
     ;;
   down)
     "${k[@]}" scale deploy/home-assistant --replicas=0
-    flux "${kc[@]}" resume kustomization home-assistant
+    flux resume kustomization home-assistant-test
     ;;
   *)
     echo "Usage: $0 up [image] | down" >&2
