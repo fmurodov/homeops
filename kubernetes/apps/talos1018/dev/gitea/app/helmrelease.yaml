@@ -70,6 +70,8 @@ spec:
         # (cache stays memory, queue stays level — both fine for a single replica).
         session:
           PROVIDER: file
+        server:
+          SSH_DOMAIN: gitea-ssh.${CLUSTER_DOMAIN}
 
       oauth:
         - name: "Pocket ID"
@@ -80,8 +82,7 @@ spec:
           groupClaimName: groups
           adminGroup: gitea-admin
 
-    # Not headless: Cilium's TCPRoute needs a ClusterIP backend. IPv6 only, so
-    # the gateway's IPv4 :22 stays refused.
+    # Unused (see ssh-service.yaml); kept so Helm doesn't patch the immutable clusterIP.
     service:
       ssh:
         clusterIP: ""
@@ -123,10 +124,3 @@ spec:
                   kind: Service
                   name: gitea-http
                   port: 3000
-
-        tcpRoute:
-          enabled: true
-          parentRefs:
-            - name: internal-gateway
-              namespace: network
-              sectionName: ssh

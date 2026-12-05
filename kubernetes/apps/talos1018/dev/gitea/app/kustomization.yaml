@@ -8,3 +8,4 @@ resources:
   - gitea-secret.sops.yaml
   - pvc.yaml
   - helmrelease.yaml
+  - ssh-service.yaml
