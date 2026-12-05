@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+# Own LoadBalancer: Cilium's gateway TCPRoute only programs IPv4 frontends.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitea-ssh-lb
+  labels:
+    app.kubernetes.io/name: gitea
+    service.kubernetes.io/topology: internal
+  annotations:
+    io.cilium/lb-ipam-ips: "${IPV6_PREFIX_GUA}:5:3000::22,fd6d:cefe:ddc3:5:3000::22"
+spec:
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  ipFamilyPolicy: SingleStack
+  ipFamilies: [IPv6]
+  ports:
+    - port: 22
+      targetPort: 2222
+      protocol: TCP
+      name: ssh
+  selector:
+    app.kubernetes.io/name: gitea
+    app.kubernetes.io/instance: gitea

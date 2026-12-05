@@ -41,7 +41,8 @@ Versions: `talos/<cluster>/generate.sh` (Talos, Kubernetes) and the HelmReleases
 All apps use Cilium Gateway API; gateways are in namespace `network`. Add `gethomepage.dev/*` annotations.
 
 - Internal: `internal-gateway`, `<name>.${CLUSTER_DOMAIN}`, listener `https-internal`. The DNS wildcard
-  (fmurodov-tf) already points at it. UniFi keeps the internet out. Gitea ssh uses its `ssh` listener.
+  (fmurodov-tf) already points at it. UniFi keeps the internet out. Gitea ssh is its own
+  LoadBalancer (`gitea-ssh.${CLUSTER_DOMAIN}`).
 - External: `internet-gateway`, `<name>.${DOMAIN}`, listener `https-external`. No external address; the only
   way in is the Cloudflare tunnel via Service `cilium-gateway-internet-gateway`. A host is public only with a
   line in cloudflared's configmap and a tunnel CNAME in fmurodov-tf. Never attach a `${CLUSTER_DOMAIN}` host
