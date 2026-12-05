@@ -19,11 +19,9 @@ data:
     # One rule per public hostname, matching the tunnel CNAMEs in fmurodov-tf
     # (modules/cloudflare/main.tf, tunnel_subdomains). Not "*.${DOMAIN}", so
     # only names listed here and there are public. A new public app needs a
-    # line here and a CNAME there.
+    # line here and a CNAME there. ip has its own tunnel (cloudflared-ip).
     ingress:
       - hostname: "hass.${DOMAIN}"
-        service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
-      - hostname: "ip.${DOMAIN}"
         service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
       - hostname: "n8n-webhook.${DOMAIN}"
         service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
