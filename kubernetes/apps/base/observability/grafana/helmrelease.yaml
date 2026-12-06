@@ -114,14 +114,13 @@ spec:
           gnetId: 20842
           revision: 3
           datasource: VictoriaMetrics
+        # Cilium's own dashboards for its release; grafana.com's are for 1.12.
         cilium-agent:
-          gnetId: 16611
-          revision: 1
-          datasource: VictoriaMetrics
+          url: https://raw.githubusercontent.com/cilium/cilium/v1.20.5/install/kubernetes/cilium/files/cilium-agent/dashboards/cilium-dashboard.json
+        cilium-operator:
+          url: https://raw.githubusercontent.com/cilium/cilium/v1.20.5/install/kubernetes/cilium/files/cilium-operator/dashboards/cilium-operator-dashboard.json
         cilium-hubble:
-          gnetId: 16613
-          revision: 1
-          datasource: VictoriaMetrics
+          url: https://raw.githubusercontent.com/cilium/cilium/v1.20.5/install/kubernetes/cilium/files/hubble/dashboards/hubble-dashboard.json
         kubernetes-system-coredns:
           gnetId: 15762
           revision: 22

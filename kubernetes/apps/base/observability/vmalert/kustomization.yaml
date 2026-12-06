@@ -18,5 +18,6 @@ configMapGenerator:
       - ./rules/coredns.yaml
       - ./rules/observability.yaml
       - ./rules/probes.yaml
+      - ./rules/flux.yaml
 generatorOptions:
   disableNameSuffixHash: true
