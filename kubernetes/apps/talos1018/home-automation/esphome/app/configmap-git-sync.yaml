@@ -23,7 +23,9 @@ data:
       if ! git fetch -q --prune origin; then sleep 60; continue; fi
       # Follow the remote's default branch, so renaming it needs no change here.
       git remote set-head origin -a >/dev/null 2>&1 || true
-      b=$(git symbolic-ref -q --short refs/remotes/origin/HEAD) && b=${b#origin/} || b=master
+      # No brace expansions here: Flux postBuild substitutes them.
+      b=$(git symbolic-ref -q --short refs/remotes/origin/HEAD | cut -d/ -f2-)
+      [ -n "$b" ] || b=master
       if git rev-parse -q --verify "origin/$b" >/dev/null; then
         if ! git rev-parse -q --verify HEAD >/dev/null; then
           git reset -q "origin/$b"
