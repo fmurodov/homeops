@@ -12,14 +12,15 @@ data:
     # Two-way sync of /config with the repo: commits UI edits, rebases onto pushed ones.
     set -eu
     cd /config
-    [ -f .gitignore ] || printf '%s\n' .esphome/ secrets.yaml fonts/ archive/ trash/ > .gitignore
     if [ ! -d .git ]; then
       git init -q -b main
       git remote add origin "$GIT_REMOTE"
     fi
+    # Kept out of git whatever .gitignore says: secrets, dashboard keys/sessions, build output.
+    printf '%s\n' secrets.yaml '.device-builder*' .esphome/ fonts/ archive/ trash/ configs/ lost+found/ > .git/info/exclude
     while :; do
-      git add -A
-      git diff --cached --quiet || git commit -q -m "esphome: $(git diff --cached --name-only | xargs)"
+      if ! git add -A; then sleep 300; continue; fi
+      git diff --cached --quiet || git commit -q -m "esphome: $(git diff --cached --name-only | xargs)" || true
       if ! git fetch -q origin; then sleep 60; continue; fi
       if git rev-parse -q --verify origin/main >/dev/null; then
         if ! git rev-parse -q --verify HEAD >/dev/null; then
@@ -33,6 +34,6 @@ data:
           continue
         fi
       fi
-      git rev-parse -q --verify HEAD >/dev/null && git push -q origin HEAD:main
+      git rev-parse -q --verify HEAD >/dev/null && git push -q origin HEAD:main || true
       sleep 60
     done
