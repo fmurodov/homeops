@@ -59,9 +59,6 @@ spec:
             - name: esphome-secret
               mountPath: /config/secrets.yaml
               subPath: secrets.yaml
-            - name: font
-              mountPath: /config/fonts/MatrixLight8X.ttf
-              subPath: MatrixLight8X.ttf
           startupProbe:
             tcpSocket:
               port: http
@@ -129,9 +126,6 @@ spec:
         - name: esphome-secret
           secret:
             secretName: esphome-secret
-        - name: font
-          configMap:
-            name: esphome-font
         - name: git-sync
           configMap:
             name: esphome-git-sync

@@ -8,7 +8,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - esphome-secret.sops.yaml
-  - configmap-font.yaml
   - configmap-git-sync.yaml
   - esphome-git-secret.sops.yaml
   - httproute.yaml
