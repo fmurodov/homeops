@@ -8,6 +8,7 @@ spec:
   chart:
     spec:
       chart: victoria-metrics-alert
+      version: 0.54.0
       sourceRef:
         kind: HelmRepository
         name: vm
