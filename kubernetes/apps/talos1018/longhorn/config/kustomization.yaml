@@ -6,6 +6,7 @@ namespace: longhorn-system
 resources:
   - ./backup-b2-secret.sops.yaml
   - ./daily-backup.yaml
+  - ./daily-backup-ha.yaml
   - ./weekly-trim.yaml
   - ./storageclass-2replicas.yaml
   - ./oauth2-proxy-secret.sops.yaml

@@ -1,0 +1,17 @@
+---
+# Own job for HA: its retention delete holds the backupstore lock for ~2h,
+# so a retry of daily-backup would fail on it and re-backup every volume.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: daily-backup-ha
+  namespace: longhorn-system
+spec:
+  cron: "0 0 * * *"
+  task: "backup"
+  retain: 10
+  parameters:
+    full-backup-interval: "10"
+  concurrency: 1
+  labels:
+    schedule: "daily"
