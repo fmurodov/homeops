@@ -34,7 +34,7 @@ spec:
         # Runs migrations once, before netbox and worker start, so they never race.
         - name: migrate
           # renovate: datasource=docker depName=ghcr.io/netbox-community/netbox
-          image: ghcr.io/netbox-community/netbox:v4.7.6@sha256:b8df1ddcef0e7a1844b975f20daa0d50fc72820cddb06cb71f21b86bd83a9eb0
+          image: ghcr.io/netbox-community/netbox:v4.7.6@sha256:3e315db3ce2ad16def89aabcd1a7cad75d17d36b91d502b18633ee616c355477
           args: [/opt/netbox/docker-entrypoint.sh, "true"]
           envFrom: &envFrom
             - configMapRef:
@@ -74,7 +74,7 @@ spec:
       containers:
         - name: netbox
           # renovate: datasource=docker depName=ghcr.io/netbox-community/netbox
-          image: ghcr.io/netbox-community/netbox:v4.7.6@sha256:b8df1ddcef0e7a1844b975f20daa0d50fc72820cddb06cb71f21b86bd83a9eb0
+          image: ghcr.io/netbox-community/netbox:v4.7.6@sha256:3e315db3ce2ad16def89aabcd1a7cad75d17d36b91d502b18633ee616c355477
           ports:
             - name: http
               containerPort: 8080
@@ -114,7 +114,7 @@ spec:
               subPath: scripts
         - name: worker
           # renovate: datasource=docker depName=ghcr.io/netbox-community/netbox
-          image: ghcr.io/netbox-community/netbox:v4.7.6@sha256:b8df1ddcef0e7a1844b975f20daa0d50fc72820cddb06cb71f21b86bd83a9eb0
+          image: ghcr.io/netbox-community/netbox:v4.7.6@sha256:3e315db3ce2ad16def89aabcd1a7cad75d17d36b91d502b18633ee616c355477
           # Bypasses the entrypoint so the worker never runs migrations itself.
           command:
             - /opt/netbox/venv/bin/python
