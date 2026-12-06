@@ -5,9 +5,8 @@
   // gitleaks, so GitHub auto-merge would not wait for validate-talos.
   //
   // minimumReleaseAge needs a release date. Docker Hub, Helm repositories and
-  // tagged GitHub Actions have one; ghcr.io, quay.io and OCI charts don't, so
-  // their updates stay pending on renovate/stability-days and are never
-  // automerged (minimumReleaseAgeBehaviour: timestamp-required, the default).
+  // tagged GitHub Actions have one; other registries, OCI charts and action
+  // digests don't, so they get a PR at once and are merged by hand.
   packageRules: [
     {
       description: "Automerge digest and patch updates after 3 days",
@@ -49,6 +48,23 @@
         "/kafka/",
         "gitea",
       ],
+      automerge: false,
+    },
+    {
+      description: "No release date: open the PR at once, merge by hand",
+      // With timestamp-required these would sit in Pending Status Checks with
+      // no branch until ticked on the dashboard.
+      matchDatasources: ["docker"],
+      // any registry host except Docker Hub
+      matchPackageNames: ["/^[a-z0-9-]+\\.[a-z0-9.-]+\\//", "!/^docker\\.io\\//"],
+      minimumReleaseAge: null,
+      automerge: false,
+    },
+    {
+      description: "Action digests of moving tags have no release date either",
+      matchManagers: ["github-actions"],
+      matchUpdateTypes: ["digest"],
+      minimumReleaseAge: null,
       automerge: false,
     },
     {
