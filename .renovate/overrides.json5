@@ -26,6 +26,13 @@
       overridePackageName: "ghcr.io/siderolabs/installer",
     },
     {
+      // alpine/git publishes each release as both 2.x.y and v2.x.y
+      description: "alpine/git: stay on the unprefixed tags",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["alpine/git"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+    },
+    {
       // sdr-enthusiasts images publish monotonic "latest-build-N" tags that
       // the default docker versioning can't parse; compare by build number.
       // As a patch number, a new build updates the open PR instead of opening
