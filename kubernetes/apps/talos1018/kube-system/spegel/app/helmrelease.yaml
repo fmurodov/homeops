@@ -8,6 +8,7 @@ spec:
   chart:
     spec:
       chart: *app
+      version: 0.8.2
       sourceRef:
         kind: HelmRepository
         name: *app
