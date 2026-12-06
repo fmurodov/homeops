@@ -137,6 +137,31 @@ spec:
               value: "::"
             - name: TRUSTED_PROXIES
               value: ""
+            # OIDC settings here override the DB and show read-only in the UI.
+            - name: OIDC_ENABLE
+              value: "true"
+            - name: OIDC_DISCOVERY_URL
+              value: "https://pid.${DOMAIN}"
+            - name: OIDC_PROVIDER_NAME
+              value: "Pocket ID"
+            - name: OIDC_AUTO_REDIRECT
+              value: "true"
+            - name: OIDC_AUTO_REGISTER
+              value: "true"
+            - name: OIDC_ENABLE_SYNC
+              value: "true"
+            - name: OIDC_DISABLE_EMAIL_VERIFICATION
+              value: "false"
+            # Role follows this Pocket ID group on every sign-in.
+            - name: OIDC_ADMIN_GROUP
+              value: "admin"
+            - name: SECURITY_DISABLE_PASSWORD_LOGIN
+              value: "true"
+            - name: ENABLE_SIGNUP
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: wishlist-oidc-secret
           # Litestream (next container) locks the DB; Prisma must migrate first.
           lifecycle:
             postStart:
