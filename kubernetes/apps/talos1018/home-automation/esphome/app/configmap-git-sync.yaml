@@ -13,27 +13,30 @@ data:
     set -eu
     cd /config
     # Device Builder may have made .git already (its own versioning).
-    [ -d .git ] || git init -q -b main
+    [ -d .git ] || git init -q -b master
     git remote get-url origin >/dev/null 2>&1 || git remote add origin "$GIT_REMOTE"
     # Kept out of git whatever .gitignore says: secrets, dashboard keys/sessions, build output.
     printf '%s\n' secrets.yaml '.device-builder*' .esphome/ fonts/ archive/ trash/ configs/ lost+found/ > .git/info/exclude
     while :; do
       if ! git add -A; then sleep 300; continue; fi
       git diff --cached --quiet || git commit -q -m "esphome: $(git diff --cached --name-only | xargs)" || true
-      if ! git fetch -q origin; then sleep 60; continue; fi
-      if git rev-parse -q --verify origin/main >/dev/null; then
+      if ! git fetch -q --prune origin; then sleep 60; continue; fi
+      # Follow the remote's default branch, so renaming it needs no change here.
+      git remote set-head origin -a >/dev/null 2>&1 || true
+      b=$(git symbolic-ref -q --short refs/remotes/origin/HEAD) && b=${b#origin/} || b=master
+      if git rev-parse -q --verify "origin/$b" >/dev/null; then
         if ! git rev-parse -q --verify HEAD >/dev/null; then
-          git reset -q origin/main
+          git reset -q "origin/$b"
           continue
         fi
         # Merge, not rebase: keeps the hashes Device Builder's history shows.
-        if ! git merge -q --no-edit --autostash origin/main; then
+        if ! git merge -q --no-edit --autostash "origin/$b"; then
           git merge --abort || true
-          echo "conflict with origin/main; resolve by hand" >&2
+          echo "conflict with origin/$b; resolve by hand" >&2
           sleep 300
           continue
         fi
       fi
-      git rev-parse -q --verify HEAD >/dev/null && git push -q origin HEAD:main || true
+      git rev-parse -q --verify HEAD >/dev/null && git push -q origin "HEAD:$b" || true
       sleep 60
     done
