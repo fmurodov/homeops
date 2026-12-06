@@ -125,8 +125,9 @@ with `countIf(SrcAS != 0)`.
 Point the gateway at the collector: UniFi Network → Settings → CyberSecure →
 Traffic Logging → NetFlow (IPFIX), collector `10.18.6.41`, port 4739.
 
-SNMP must stay enabled on the gateway (v2c, community `public`) or the outlet
-drops every flow once the metadata cache expires.
+SNMP must stay enabled on the gateway (v2c, community from `akvorado-snmp-secret`, set in
+UniFi → Settings → System → Advanced → SNMP) or the outlet drops every flow once the metadata
+cache expires.
 
 Put a MaxMind account id and license key into `akvorado-geoip-secret`
 (`sops kubernetes/apps/talos1018/akvorado/services/app/akvorado-geoip-secret.sops.yaml`).
