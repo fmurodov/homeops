@@ -9,13 +9,12 @@ data:
     github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
   sync.sh: |
     #!/bin/sh
-    # Two-way sync of /config with the repo: commits UI edits, rebases onto pushed ones.
+    # Two-way sync of /config with the repo: commits UI edits, merges pushed ones.
     set -eu
     cd /config
-    if [ ! -d .git ]; then
-      git init -q -b main
-      git remote add origin "$GIT_REMOTE"
-    fi
+    # Device Builder may have made .git already (its own versioning).
+    [ -d .git ] || git init -q -b main
+    git remote get-url origin >/dev/null 2>&1 || git remote add origin "$GIT_REMOTE"
     # Kept out of git whatever .gitignore says: secrets, dashboard keys/sessions, build output.
     printf '%s\n' secrets.yaml '.device-builder*' .esphome/ fonts/ archive/ trash/ configs/ lost+found/ > .git/info/exclude
     while :; do
@@ -27,8 +26,9 @@ data:
           git reset -q origin/main
           continue
         fi
-        if ! git rebase -q --autostash origin/main; then
-          git rebase --abort || true
+        # Merge, not rebase: keeps the hashes Device Builder's history shows.
+        if ! git merge -q --no-edit --autostash origin/main; then
+          git merge --abort || true
           echo "conflict with origin/main; resolve by hand" >&2
           sleep 300
           continue
