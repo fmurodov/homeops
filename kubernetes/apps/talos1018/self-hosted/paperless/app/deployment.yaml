@@ -93,6 +93,23 @@ spec:
               value: http://paperless-gotenberg:3000
             - name: PAPERLESS_TIKA_ENDPOINT
               value: http://paperless-tika:9998
+            # Built-in AI suggestions (#39) on the shared Ollama. 4096 matches
+            # Sure's context, so the model isn't reloaded between the two.
+            # Embeddings run in-pod so they don't evict the chat model.
+            - name: PAPERLESS_AI_ENABLED
+              value: "true"
+            - name: PAPERLESS_AI_LLM_BACKEND
+              value: ollama
+            - name: PAPERLESS_AI_LLM_ENDPOINT
+              value: http://ollama.ai.svc.cluster.local:11434
+            - name: PAPERLESS_AI_LLM_MODEL
+              value: gemma3:4b
+            - name: PAPERLESS_AI_LLM_CONTEXT_SIZE
+              value: "4096"
+            - name: PAPERLESS_AI_LLM_REQUEST_TIMEOUT
+              value: "300"
+            - name: PAPERLESS_AI_LLM_EMBEDDING_BACKEND
+              value: huggingface
             # Configure user permissions
             - name: USERMAP_GID
               value: "65542" # gladius:external-services
