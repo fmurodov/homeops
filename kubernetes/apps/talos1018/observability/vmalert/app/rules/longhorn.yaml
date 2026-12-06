@@ -76,22 +76,23 @@ groups:
           summary: "Longhorn node {{ $labels.node }} experiences high CPU pressure for more than 5m."
           description: "Longhorn node {{ $labels.node }} has CPU Usage / CPU capacity is {{ $value }}% for more than 5 minutes."
 
-      # The daily-backup recurring job runs to completion before its
+      # A daily-backup* recurring job runs to completion before its
       # CronJob records success, so last-success time is a heartbeat for
       # "backups finished shipping to B2". 26h ≈ one daily cycle + grace.
       - alert: LonghornBackupStale
-        expr: 'time() - max(kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="daily-backup"}) > 26 * 3600'
+        expr: 'time() - kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob=~"daily-backup|daily-backup-ha"} > 26 * 3600'
         for: 30m
         labels:
           severity: critical
         annotations:
-          summary: "Longhorn daily backup has not completed successfully in over 26h"
+          summary: "Longhorn {{ $labels.cronjob }} has not completed successfully in over 26h"
 
-      # max() yields nothing when the series is gone, so the staleness
-      # rule above can't fire if the CronJob is deleted or KSM stops
-      # scraping. absent() catches that full disappearance.
+      # The staleness rule yields nothing when a series is gone, so it can't
+      # fire if a CronJob is deleted or KSM stops scraping. absent() catches
+      # that. daily-backup-ha uses kube_cronjob_info so it doesn't fire
+      # before its first run.
       - alert: LonghornBackupAbsent
-        expr: 'absent(kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="daily-backup"})'
+        expr: 'absent(kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="daily-backup"}) or absent(kube_cronjob_info{namespace="longhorn-system", cronjob="daily-backup-ha"})'
         for: 1h
         labels:
           severity: critical

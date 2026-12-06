@@ -31,7 +31,8 @@ production volumes.
 - For section 1, a working `kubectl` against the cluster.
 
 Backups run every night at 00:00 UTC (Longhorn, PVCs labelled
-`recurring-job.longhorn.io/daily-backup`, 10 kept) and 02:30 UTC (etcd).
+`recurring-job.longhorn.io/daily-backup`, or `daily-backup-ha` for Home Assistant;
+10 kept each) and 02:30 UTC (etcd).
 
 ## 1. Restore a volume in the cluster
 
