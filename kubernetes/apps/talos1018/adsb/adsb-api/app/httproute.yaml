@@ -14,6 +14,10 @@ spec:
     - name: internal-gateway
       namespace: network
       sectionName: https-internal
+    # Plain HTTP for the ESP32 Plane Radar: a P-384 TLS handshake takes ~3s there
+    - name: internal-gateway
+      namespace: network
+      sectionName: http
   hostnames:
     - "adsb-api.${CLUSTER_DOMAIN}"
   rules:
