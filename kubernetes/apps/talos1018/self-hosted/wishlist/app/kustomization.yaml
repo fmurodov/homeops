@@ -6,6 +6,7 @@ namespace: self-hosted
 resources:
   - ../../../../base/self-hosted/wishlist
   - ./pvc.yaml
+  - ./wishlist-oidc-secret.sops.yaml
   - ./wishlist-r2-secret.sops.yaml
 patches:
   - target:
