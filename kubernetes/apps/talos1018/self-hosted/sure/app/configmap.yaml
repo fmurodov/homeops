@@ -29,5 +29,8 @@ data:
   OIDC_ISSUER: "https://pid.${DOMAIN}"
   OIDC_REDIRECT_URI: "https://sure.${CLUSTER_DOMAIN}/auth/openid_connect/callback"
   OPENAI_URI_BASE: http://ollama.ai.svc.cluster.local:11434/v1
-  OPENAI_MODEL: "llama3.1:8b"
+  OPENAI_MODEL: "gemma3:4b"
+  # CPU-only Ollama: the 60s default timed out nearly every call.
+  OPENAI_REQUEST_TIMEOUT: "300"
+  LLM_MAX_ITEMS_PER_CALL: "10"
   AI_DEBUG_MODE: "true"

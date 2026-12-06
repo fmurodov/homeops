@@ -90,13 +90,13 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           resources:
-            # llama3.1:8b is ~8.7Gi resident at 4096 context on CPU.
+            # gemma3:4b at the default 4096 context on CPU.
             requests:
               cpu: "1"
-              memory: 9Gi
+              memory: 5Gi
             limits:
               cpu: "3"
-              memory: 12Gi
+              memory: 8Gi
           volumeMounts:
             - name: models
               mountPath: /data
