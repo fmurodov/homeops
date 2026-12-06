@@ -8,6 +8,8 @@ metadata:
     app.kubernetes.io/name: akvorado-outlet
   annotations:
     configmap.reloader.stakater.com/reload: "akvorado-config"
+    # The SNMP community is in it; the outlet polls SNMP.
+    secret.reloader.stakater.com/reload: "akvorado-snmp-secret"
 spec:
   replicas: 1
   strategy:
