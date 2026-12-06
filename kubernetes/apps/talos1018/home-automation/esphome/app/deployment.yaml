@@ -84,6 +84,38 @@ spec:
             requests:
               cpu: "0.02"
               memory: "176Mi"
+        - name: git-sync
+          image: alpine/git:2.54.1@sha256:27279f417b0d0f6267fe22468fb12ecc2dd84783e6b44a6642d1c31f61e174b7
+          command: ["/bin/sh", "/sync/sync.sh"]
+          env:
+            - name: GIT_REMOTE
+              value: git@github.com:fmurodov/esphome-config.git
+            - name: GIT_SSH_COMMAND
+              value: ssh -i /ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/sync/known_hosts
+            - name: GIT_AUTHOR_NAME
+              value: esphome
+            - name: GIT_AUTHOR_EMAIL
+              value: esphome@localhost
+            - name: GIT_COMMITTER_NAME
+              value: esphome
+            - name: GIT_COMMITTER_EMAIL
+              value: esphome@localhost
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /config
+              name: data
+            - mountPath: /sync
+              name: git-sync
+            - mountPath: /ssh
+              name: git-ssh
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 5m
+              memory: 16Mi
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -100,3 +132,10 @@ spec:
         - name: font
           configMap:
             name: esphome-font
+        - name: git-sync
+          configMap:
+            name: esphome-git-sync
+        - name: git-ssh
+          secret:
+            secretName: esphome-git-secret
+            defaultMode: 0400
