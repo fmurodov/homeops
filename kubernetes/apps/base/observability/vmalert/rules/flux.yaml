@@ -1,0 +1,13 @@
+---
+groups:
+  - name: flux
+    rules:
+      # Flux's own notifications fire once per failure; this catches an
+      # object that stays broken (and covers clusters without them).
+      - alert: FluxResourceNotReady
+        expr: 'max by (customresource_kind, exported_namespace, name) (gotk_resource_info{ready="False", suspended!="true"})'
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has not been Ready for 30m"

@@ -115,12 +115,3 @@ groups:
           severity: critical
         annotations:
           summary: "etcd backup heartbeat is missing (CronJob or kube-state-metrics gone)"
-
-      # State 4 = Error in Longhorn's backup exporter.
-      - alert: LonghornBackupFailed
-        expr: 'longhorn_backup_state == 4'
-        for: 15m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Longhorn backup {{ $labels.backup }} for volume {{ $labels.volume }} is in Error state"

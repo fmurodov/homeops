@@ -60,10 +60,11 @@ groups:
 
       # Zero available replicas → app is fully down → page
       # Averaged for the same reason: a crashlooping pod is briefly
-      # Ready each cycle, which resets a plain `for`.
+      # Ready each cycle, which resets a plain `for`. 30m: single-replica
+      # apps are down 5-15m on every node reboot.
       - alert: KubeDeploymentDown
         expr: >-
-          avg_over_time(kube_deployment_status_replicas_available[15m:1m]) < 0.5
+          avg_over_time(kube_deployment_status_replicas_available[30m:1m]) < 0.5
           and kube_deployment_spec_replicas > 0
         labels:
           severity: critical

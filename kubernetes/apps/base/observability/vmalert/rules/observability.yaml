@@ -26,6 +26,16 @@ groups:
         annotations:
           summary: "Alertmanager is failing to deliver notifications ({{ $labels.integration }})"
 
+      # A VictoriaMetrics restart makes every rule fail once; that clears
+      # within the hour.
+      - alert: VMAlertRuleErrors
+        expr: 'sum by (group, alertname) (increase(vmalert_execution_errors_total[30m])) > 0'
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "vmalert rule {{ $labels.group }}/{{ $labels.alertname }} keeps failing to evaluate"
+
       - alert: FluentBitOutputErrors
         expr: 'rate(fluentbit_output_errors_total[10m]) > 0'
         for: 15m

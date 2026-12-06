@@ -55,11 +55,16 @@ spec:
               bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
               relabel_configs:
                 - source_labels:
-                    - __meta_kubernetes_service_namespace
+                    - __meta_kubernetes_namespace
                     - __meta_kubernetes_service_name
                     - __meta_kubernetes_endpoint_port_name
                   regex: default;kubernetes;https
                   action: keep
+              # Buckets are most of its series and nothing reads them.
+              metric_relabel_configs:
+                - source_labels: [__name__]
+                  regex: .+_bucket
+                  action: drop
 
             - job_name: kubernetes-kubelet
               kubernetes_sd_configs:

@@ -38,8 +38,8 @@
     },
     {
       customType: "regex",
-      description: "Match Talos external manifest URLs pinned to a release tag",
-      managerFilePatterns: ["/^talos/.+\\.yaml$/"],
+      description: "Match Talos manifest and Grafana dashboard URLs pinned to a release tag",
+      managerFilePatterns: ["/^talos/.+\\.yaml$/", "/^kubernetes/apps/base/observability/grafana/helmrelease\\.yaml$/"],
       matchStrings: [
         "url: https://raw\\.githubusercontent\\.com/(?<depName>[^/]+/[^/]+)/(?<currentValue>v[^/]+)/",
         "url: https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>v[^/]+)/",
