@@ -154,7 +154,7 @@ spec:
               value: "false"
             # Role follows this Pocket ID group on every sign-in.
             - name: OIDC_ADMIN_GROUP
-              value: "admin"
+              value: "wishlist-admin"
             - name: SECURITY_DISABLE_PASSWORD_LOGIN
               value: "true"
             - name: ENABLE_SIGNUP
