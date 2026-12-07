@@ -7,12 +7,13 @@ groups:
       # snapshot every 24h, so a day without a PUT means replication stopped.
       # Only the active cluster runs the pod, so the standby can't fire.
       - alert: LitestreamReplicationStale
-        expr: 'increase(litestream_replica_operation_total{operation="PUT"}[26h]) == 0'
+        # Per namespace: a replaced pod's old series would otherwise fire for 26h.
+        expr: 'sum by (namespace) (increase(litestream_replica_operation_total{operation="PUT"}[26h])) == 0'
         for: 1h
         labels:
           severity: critical
         annotations:
-          summary: "Litestream in {{ $labels.namespace }}/{{ $labels.pod }} has uploaded nothing to R2 for 26h"
+          summary: "Litestream in {{ $labels.namespace }} has uploaded nothing to R2 for 26h"
 
       - alert: LitestreamSyncErrors
         expr: 'increase(litestream_sync_error_count[30m]) > 0'
