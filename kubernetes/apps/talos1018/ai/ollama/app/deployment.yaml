@@ -66,6 +66,10 @@ spec:
               value: "1"
             - name: OLLAMA_NUM_PARALLEL
               value: "1"
+            # llama-server keeps cancelled prompts in RAM up to 8 GiB by default,
+            # which OOM-killed the pod at its 8Gi limit.
+            - name: LLAMA_ARG_CACHE_RAM
+              value: "1024"
           startupProbe:
             httpGet:
               path: /
