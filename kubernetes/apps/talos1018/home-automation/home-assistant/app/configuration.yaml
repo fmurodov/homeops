@@ -1,8 +1,8 @@
 default_config:
 
-automation: !include /config/automations.yaml
-script: !include /config/scripts.yaml
-scene: !include /config/scenes.yaml
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
 
 logger:
   default: warn
