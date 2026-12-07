@@ -9,6 +9,7 @@ metadata:
     app.kubernetes.io/name: gitea
     service.kubernetes.io/topology: internal
   annotations:
+    external-dns.kubernetes.io/hostname: "gitea-ssh.${CLUSTER_DOMAIN}"
     io.cilium/lb-ipam-ips: "${IPV6_PREFIX_GUA}:5:3000::22,fd6d:cefe:ddc3:5:3000::22"
 spec:
   type: LoadBalancer
