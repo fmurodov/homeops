@@ -27,9 +27,6 @@ spec:
     podDisruptionBudget:
       maxUnavailable: 1
 
-    service:
-      ipFamilyPolicy: PreferDualStack
-
     resources:
       limits:
         cpu: 1000m
