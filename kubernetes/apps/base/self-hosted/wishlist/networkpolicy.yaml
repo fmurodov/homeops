@@ -1,8 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
 # Public via the tunnel, so only the gateway may reach it, and it may only
-# reach DNS and the internet: Pocket ID by its public name, and the shops
-# whose item pages it reads (homeops-project#132).
+# reach DNS, Pocket ID and the internet: the shops whose item pages it reads
+# (homeops-project#132).
 # kubelet probes come from the host, which Cilium allows by default.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -59,3 +59,14 @@ spec:
             - "fe80::/10"
             - "::1/128"
             - "${IPV6_PREFIX_GUA}::/48"
+    # At home pid.${DOMAIN} resolves to internet-gateway, and Cilium's Envoy
+    # checks egress against the backend pod (see mealie). Last, so
+    # ocivm-1's patch index stays valid.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            app.kubernetes.io/name: pocket-id
+      toPorts:
+        - ports:
+            - port: "1411"
+              protocol: TCP

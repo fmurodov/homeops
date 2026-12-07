@@ -1,8 +1,7 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
 # Public via the tunnel, so only the gateway and the Homepage widget may reach
-# it, and it may only reach DNS, Pocket ID on internal-gateway and the
-# internet: Pocket ID by its public name for discovery, and the recipe sites
+# it, and it may only reach DNS, Pocket ID and the internet: the recipe sites
 # it imports from (homeops-project#132).
 # kubelet probes come from the host, which Cilium allows by default.
 apiVersion: cilium.io/v2
@@ -39,10 +38,10 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
-    # Pocket ID's token, userinfo and JWKS endpoints are on its internal host
-    # (internal-gateway). Cilium's Envoy checks this pod's egress against the
-    # backend it routes to, not the gateway address, so allow Pocket ID's pods
-    # on their container port. Without this, Envoy answers 403.
+    # At home pid.${DOMAIN} resolves to internet-gateway. Cilium's Envoy checks
+    # this pod's egress against the backend it routes to, not the gateway
+    # address, so allow Pocket ID's pods on their container port. Without this,
+    # Envoy answers 403.
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security

@@ -43,10 +43,12 @@ All apps use Cilium Gateway API; gateways are in namespace `network`. Add `getho
 - Internal: `internal-gateway`, `<name>.${CLUSTER_DOMAIN}`, listener `https-internal`. The DNS wildcard
   (fmurodov-tf) already points at it. UniFi keeps the internet out. Gitea ssh is its own
   LoadBalancer (`gitea-ssh.${CLUSTER_DOMAIN}`).
-- External: `internet-gateway`, `<name>.${DOMAIN}`, listener `https-external`. No external address; the only
-  way in is the Cloudflare tunnel via Service `cilium-gateway-internet-gateway`. A host is public only with a
-  line in cloudflared's configmap and a tunnel CNAME in fmurodov-tf. Never attach a `${CLUSTER_DOMAIN}` host
-  to it; an app with both gets two HTTPRoutes (see home-assistant).
+- External: `internet-gateway`, `<name>.${DOMAIN}`, listener `https-external`. Its only address is a LAN
+  GUA; from the internet the only way in is the Cloudflare tunnel via Service `cilium-gateway-internet-gateway`.
+  A host is public only with a line in cloudflared's configmap and a tunnel CNAME in fmurodov-tf. Never attach
+  a `${CLUSTER_DOMAIN}` host to it; an app with both gets two HTTPRoutes (see home-assistant).
+- Home DNS: external-dns writes route and annotated LB Service names to UniFi, so they resolve directly at
+  home and without internet; Cloudflare keeps the public view.
 - DN42: `dn42-gateway` (pool `dn42-pool`), `<name>.fmurodov.dn42`, one `https-<name>` listener and certificate
   per name (ClusterIssuer `dn42`, HTTP-01, no wildcards), plus an AAAA in `dn42/authoritative`. Ports other
   than 80/443 also need a `dn42-fw` rule on rock64 (fmurodov/dn42).
