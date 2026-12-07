@@ -21,7 +21,6 @@ patches:
         path: /spec/template/metadata/annotations
         value:
           k8s.v1.cni.cncf.io/networks: network/multus-macvlan2, network/multus-macvlan3
-      # The generated name carries a content hash, so a change rolls the pod.
       - op: add
         path: /spec/template/spec/volumes/-
         value:

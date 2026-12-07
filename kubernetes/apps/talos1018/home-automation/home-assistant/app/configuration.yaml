@@ -1,7 +1,3 @@
-# Static, infra-coupled settings only. Integrations, automations, helpers and
-# dashboards stay UI-managed on the volume.
-
-# Loads default set of integrations. Do not remove.
 default_config:
 
 automation: !include /config/automations.yaml
@@ -11,14 +7,10 @@ scene: !include /config/scenes.yaml
 logger:
   default: warn
 
-# Scraped by VictoriaMetrics, used by the Matter device alert.
 prometheus:
   namespace: homeassistant
 
-# 30 days of states; long-term statistics are never purged.
-# Excludes drop per-plug extras and camera frames (about 45% of rows). Each
-# glob is a stable entity name suffix, so future plugs are covered. Plain
-# power, energy and voltage stay recorded for the Energy dashboard.
+# Excluded entities lose long-term statistics too. Globs cover future plugs.
 recorder:
   purge_keep_days: 30
   exclude:
