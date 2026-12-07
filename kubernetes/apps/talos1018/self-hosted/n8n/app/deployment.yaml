@@ -46,7 +46,7 @@ spec:
             - name: EXECUTIONS_DATA_PRUNE
               value: "true"
             - name: EXECUTIONS_DATA_MAX_AGE
-              value: "7"
+              value: "336"
             - name: EXECUTIONS_DATA_PRUNE_MAX_COUNT
               value: "50000"
             - name: GENERIC_TIMEZONE
