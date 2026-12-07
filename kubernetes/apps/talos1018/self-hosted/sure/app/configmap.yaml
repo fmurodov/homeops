@@ -33,4 +33,6 @@ data:
   # CPU-only Ollama (~2.4 tok/s): merchant detection needed over 300s per call.
   OPENAI_REQUEST_TIMEOUT: "600"
   LLM_MAX_ITEMS_PER_CALL: "5"
+  # gemma3:4b fails strict mode on most batches; auto then retries each with none.
+  LLM_JSON_MODE: "none"
   AI_DEBUG_MODE: "true"
