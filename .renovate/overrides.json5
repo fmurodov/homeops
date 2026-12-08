@@ -42,5 +42,12 @@
       matchPackageNames: ["ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder"],
       versioning: "regex:^latest-build-(?<patch>\\d+)$",
     },
+    {
+      // Four-part versions (1.26.70.3); semver would ignore the last part.
+      description: "Bedrock server versions have four parts",
+      matchDatasources: ["github-releases"],
+      matchPackageNames: ["LomotHo/minecraft-bedrock"],
+      versioning: "loose",
+    },
   ],
 }

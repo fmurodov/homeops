@@ -54,6 +54,8 @@ spec:
     txtPrefix: "k8s.talos1018.%{record_type}-"
     domainFilters:
       - "${DOMAIN}"
+      # minecraft-bedrock console override
+      - mco.cubecraft.net
     # Must show the public address, so it stays on Cloudflare.
     excludeDomains:
       - "ip.${DOMAIN}"

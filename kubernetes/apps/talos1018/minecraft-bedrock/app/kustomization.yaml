@@ -7,5 +7,6 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - configmap.yaml
+  - minecraft-bedrock-secret.sops.yaml
   - statefulset.yaml
   - service.yaml
