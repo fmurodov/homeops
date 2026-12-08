@@ -31,6 +31,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: minecraft-bedrock
+            - secretRef:
+                name: minecraft-bedrock-secret
           volumeMounts:
             - mountPath: /data
               name: data
@@ -51,10 +53,13 @@ spec:
                 - mc-monitor
                 - status-bedrock
                 - --host
-                # force health check against IPv4 port
-                - 127.0.0.1
-            initialDelaySeconds: 60
+                - "::1"
           livenessProbe: *probe
+          # First start after a version bump downloads the server.
+          startupProbe:
+            <<: *probe
+            periodSeconds: 10
+            failureThreshold: 30
           tty: true
           stdin: true
       volumes:
