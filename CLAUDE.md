@@ -43,8 +43,9 @@ All apps use Cilium Gateway API; gateways are in namespace `network`. Add `getho
 - Internal: `internal-gateway`, `<name>.${CLUSTER_DOMAIN}`, listener `https-internal`. The DNS wildcard
   (fmurodov-tf) already points at it. UniFi keeps the internet out. Gitea ssh is its own
   LoadBalancer (`gitea-ssh.${CLUSTER_DOMAIN}`).
-- External: `internet-gateway`, `<name>.${DOMAIN}`, listener `https-external`. Its only address is a LAN
-  GUA; from the internet the only way in is the Cloudflare tunnel via Service `cilium-gateway-internet-gateway`.
+- External: `internet-gateway`, `<name>.${DOMAIN}`, listener `https-external`. Its addresses are a LAN GUA
+  and ULA (only the ULA survives an internet outage); from the internet the only way in is the Cloudflare
+  tunnel via Service `cilium-gateway-internet-gateway`.
   A host is public only with a line in cloudflared's configmap and a tunnel CNAME in fmurodov-tf. Never attach
   a `${CLUSTER_DOMAIN}` host to it; an app with both gets two HTTPRoutes (see home-assistant).
 - Home DNS: external-dns writes route and annotated LB Service names to UniFi, so they resolve directly at
