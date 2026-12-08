@@ -108,9 +108,10 @@ spec:
           resources:
             requests:
               cpu: 50m
-              memory: 256Mi
+              memory: 512Mi
             limits:
-              memory: 1Gi
+              # Peaked at 0.98Gi during long AI merchant runs.
+              memory: 1536Mi
           volumeMounts: *volumeMounts
       volumes:
         - name: data
