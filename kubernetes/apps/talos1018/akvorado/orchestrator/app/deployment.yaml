@@ -42,7 +42,7 @@ spec:
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: UNIFI_URL
-              value: "https://[${IPV6_PREFIX_GUA}::1]"
+              value: "https://unifi.${CLUSTER_DOMAIN}"
           envFrom:
             - secretRef:
                 name: akvorado-unifi-secret
@@ -72,7 +72,7 @@ spec:
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: UNIFI_URL
-              value: "https://[${IPV6_PREFIX_GUA}::1]"
+              value: "https://unifi.${CLUSTER_DOMAIN}"
           envFrom:
             - secretRef:
                 name: akvorado-unifi-secret
