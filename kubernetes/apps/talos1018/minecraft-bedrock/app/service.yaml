@@ -14,7 +14,11 @@ spec:
   selector:
     app: bds
   ports:
-    - name: bds
+    - name: signaling
+      protocol: TCP
+      port: 19132
+      targetPort: 19132
+    - name: game
       protocol: UDP
       port: 19132
       targetPort: 19132
