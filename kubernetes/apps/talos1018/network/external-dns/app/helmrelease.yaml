@@ -54,9 +54,6 @@ spec:
     txtPrefix: "k8s.talos1018.%{record_type}-"
     domainFilters:
       - "${DOMAIN}"
-      # temporary: lets external-dns delete its old console records
-      - mco.lbsg.net
-      - mco.cubecraft.net
     # Must show the public address, so it stays on Cloudflare.
     excludeDomains:
       - "ip.${DOMAIN}"
