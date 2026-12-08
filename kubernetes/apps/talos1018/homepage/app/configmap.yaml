@@ -18,11 +18,6 @@ data:
           icon: minecraft
           app: bds
           namespace: minecraft-bedrock
-          widget:
-            type: gamedig
-            serverType: mbe
-            url: udp://bds.minecraft-bedrock.svc.cluster.local:19132
-            fields: ["name", "players", "status"]
     - Network:
       - Unifi Controller:
           description: Unifi Console

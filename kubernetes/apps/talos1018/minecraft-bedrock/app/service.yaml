@@ -8,8 +8,9 @@ metadata:
     service.kubernetes.io/topology: external
   annotations:
     io.cilium/lb-ipam-ips: "${IPV6_PREFIX_GUA}:5:2000:0:6:12"
-    # Consoles can only join featured servers; UniFi DNS points this one at us.
-    external-dns.kubernetes.io/hostname: "mco.cubecraft.net,minecraft.${CLUSTER_DOMAIN}"
+    # Consoles can only join featured servers; UniFi DNS points Lifeboat at us.
+    # It is one of the few whose first contact is plain HTTP (no certificate).
+    external-dns.kubernetes.io/hostname: "mco.lbsg.net,minecraft.${CLUSTER_DOMAIN}"
 spec:
   selector:
     app: bds
