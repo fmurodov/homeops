@@ -86,9 +86,10 @@ data:
       flow:
         state-persist-file: /run/akvorado/flow.state
       metadata:
-        # cache-refresh must be >= cache-duration, which is idle eviction.
+        # cache-refresh must be >= cache-duration, which is idle eviction. Kept
+        # short: a WAN reconnect renumbers ppp0, and a bad lookup stuck for 24h.
         cache-duration: 1h
-        cache-refresh: 24h
+        cache-refresh: 1h
         cache-persist-file: /run/akvorado/metadata.cache
         providers:
           # SNMP only: static can be keyed by nothing but ifIndex, and the
