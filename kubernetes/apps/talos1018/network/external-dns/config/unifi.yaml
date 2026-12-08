@@ -1,0 +1,13 @@
+---
+# UniFi console for in-cluster API clients (external-dns, unpoller, akvorado).
+# Servers VLAN ULA: static, works offline and survives an ISP prefix change.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: unifi
+spec:
+  endpoints:
+    - dnsName: "unifi.${CLUSTER_DOMAIN}"
+      recordType: AAAA
+      targets:
+        - "fd6d:cefe:ddc3:5::1"

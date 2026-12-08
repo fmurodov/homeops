@@ -15,6 +15,11 @@ spec:
         kind: HelmRepository
         name: external-dns
   interval: 1h
+  # The chart ships the DNSEndpoint CRD; Helm skips crds/ on upgrade otherwise.
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     fullnameOverride: external-dns-unifi
     provider:
@@ -25,7 +30,7 @@ spec:
           tag: 0.11.0@sha256:663442f116d7b45546782bdf7ace50d05ac15cc630c7236d443d69593845e992
         env:
           - name: UNIFI_HOST
-            value: "https://[${IPV6_PREFIX_GUA}::1]"
+            value: "https://unifi.${CLUSTER_DOMAIN}"
           - name: UNIFI_API_KEY
             valueFrom:
               secretKeyRef:
@@ -43,6 +48,7 @@ spec:
     sources:
       - gateway-httproute
       - service
+      - crd
     registry: txt
     txtOwnerId: talos1018
     txtPrefix: "k8s.talos1018.%{record_type}-"
