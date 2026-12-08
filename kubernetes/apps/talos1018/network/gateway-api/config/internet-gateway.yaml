@@ -1,10 +1,10 @@
 ---
 # Origin for the Cloudflare tunnel (cloudflared uses its Service
 # cilium-gateway-internet-gateway) and, at home, for the same names via UniFi
-# DNS (external-dns). Its only address is a LAN GUA; UniFi keeps the internet
-# out. Only *.${DOMAIN} routes attach here; the hostnames that are actually
-# public are the ones listed in cloudflared's config and the tunnel CNAMEs in
-# fmurodov-tf.
+# DNS (external-dns). LAN GUA plus ULA: offline, UniFi drops the GUA prefix and
+# clients fall back to the ULA. UniFi keeps the internet out. Only *.${DOMAIN}
+# routes attach here; the hostnames that are actually public are the ones
+# listed in cloudflared's config and the tunnel CNAMEs in fmurodov-tf.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -17,7 +17,7 @@ spec:
   gatewayClassName: cilium-ipv6-only
   infrastructure:
     annotations:
-      io.cilium/lb-ipam-ips: "${IPV6_PREFIX_GUA}:5:3000::46"
+      io.cilium/lb-ipam-ips: "${IPV6_PREFIX_GUA}:5:3000::46,fd6d:cefe:ddc3:5:3000::46"
     labels:
       service.kubernetes.io/topology: internal
   listeners:
