@@ -15,6 +15,7 @@ data:
   EULA: "TRUE"
   GAMEMODE: "creative"
   SERVER_NAME: "obshi"
+  # NetherNet (1.26.50+): HTTP signaling on TCP SERVER_PORT, gameplay on UDP.
   SERVER_PORT: "19132"
-  SERVER_PORT_V6: "19132"
-  ENABLE_BDS_V6BIND_FIX: "true"
+  # [address clients reach]:public:local; without it the server offers the pod IP.
+  SERVER_UDP_PORTS: "[${IPV6_PREFIX_GUA}:5:2000:0:6:12]:19132:19132"

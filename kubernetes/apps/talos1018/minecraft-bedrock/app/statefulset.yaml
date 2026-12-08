@@ -50,7 +50,10 @@ spec:
             - mountPath: /data
               name: data
           ports:
-            - name: bds
+            - name: signaling
+              containerPort: 19132
+              protocol: TCP
+            - name: game
               containerPort: 19132
               protocol: UDP
           resources:
