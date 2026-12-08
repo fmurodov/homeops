@@ -9,3 +9,14 @@ resources:
   - ./pocket-id-secret.sops.yaml
   - ./pocket-id-r2-secret.sops.yaml
   - ./httproute-internal.yaml
+patches:
+  - target:
+      kind: HTTPRoute
+      name: pocket-id
+    patch: |
+      - op: add
+        path: /spec/parentRefs/-
+        value:
+          name: internal-gateway
+          namespace: network
+          sectionName: https-external

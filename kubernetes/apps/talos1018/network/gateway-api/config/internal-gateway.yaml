@@ -34,6 +34,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    # Public names at home, so they keep an IPv4 path when IPv6 routing stops
+    # during an internet outage (homeops-project#179).
+    - name: https-external
+      hostname: "*.${DOMAIN}"
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: internal-gateway-external-tls
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: tftp
       protocol: UDP
       port: 69

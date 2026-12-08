@@ -20,6 +20,9 @@ spec:
     - name: internet-gateway
       namespace: network
       sectionName: https-external
+    - name: internal-gateway
+      namespace: network
+      sectionName: https-external
   hostnames:
     - "recipe.${DOMAIN}"
   rules:

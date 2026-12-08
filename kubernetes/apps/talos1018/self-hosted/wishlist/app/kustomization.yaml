@@ -16,3 +16,13 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/env/4/value
         value: "${IPV6_PREFIX_GUA}:100::/56"
+  - target:
+      kind: HTTPRoute
+      name: wishlist
+    patch: |
+      - op: add
+        path: /spec/parentRefs/-
+        value:
+          name: internal-gateway
+          namespace: network
+          sectionName: https-external
