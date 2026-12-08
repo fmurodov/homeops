@@ -10,4 +10,3 @@ resources:
   - minecraft-bedrock-secret.sops.yaml
   - statefulset.yaml
   - service.yaml
-  - dnsendpoint.yaml
