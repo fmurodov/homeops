@@ -112,11 +112,17 @@ spec:
         extraArgs:
           - dockerd
           - --host=unix:///run/user/1000/docker.sock
-        # Jobs are IPv4 only: slirp4netns gives no IPv6 default route and the
-        # image has no pasta (homeops-project#162).
+          - --ipv6
+          - --fixed-cidr-v6=fd00:d0c::/64
+          # act_runner's per-job networks are created without IPv6.
+          - --default-network-opt=bridge=com.docker.network.enable_ipv6=true
+        # Gitea is IPv6 only (internal-gateway): slirp4netns --ipv6 gives the
+        # daemon an IPv6 uplink, NATed behind the pod's address.
         extraEnvs:
           - name: DOCKER_TLS_CERTDIR
             value: ""
+          - name: DOCKERD_ROOTLESS_ROOTLESSKIT_FLAGS
+            value: "--ipv6"
         extraVolumeMounts:
           # The parent of the docker dir: rootlesskit must own .../docker
           # itself, and can't chown a mount point.
