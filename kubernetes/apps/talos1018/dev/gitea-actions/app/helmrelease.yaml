@@ -63,6 +63,10 @@ spec:
         - name: dind-subids
           configMap:
             name: gitea-actions-dind-subids
+        - name: dind-wrapper
+          configMap:
+            name: gitea-actions-dind-wrapper
+            defaultMode: 0555
 
       runner:
         resources:
@@ -141,6 +145,9 @@ spec:
           - name: dind-subids
             mountPath: /etc/subgid
             subPath: subgid
+          - name: dind-wrapper
+            mountPath: /usr/local/sbin/dockerd
+            subPath: dockerd
         # Also the ceiling for job containers. Rootless dockerd runs without
         # cgroups, so there are no per-job limits, only this one.
         resources:
