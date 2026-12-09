@@ -10,9 +10,9 @@ data:
     - Apps:
       - Printer:
           description: HP Printer and Scanner
-          href: http://printer-hp-1.home./
+          href: http://printer-hp-1.lan.${DOMAIN}./
           icon: hp
-          ping: printer-hp-1.home.
+          ping: printer-hp-1.lan.${DOMAIN}.
       - Minecraft:
           description: Obshi Server
           icon: minecraft
@@ -23,24 +23,24 @@ data:
           description: Unifi Console
           href: https://unifi.ui.com
           icon: ubiquiti.svg
-          siteMonitor: http://1018LC-GW-U-1.home.:8080/status
+          siteMonitor: http://1018LC-GW-U-1.lan.${DOMAIN}.:8080/status
     - Smart Home:
       - Energy meter:
           description: p1-dongle-pro
-          href: http://p1-dongle-pro.home./
+          href: http://p1-dongle-pro.lan.${DOMAIN}./
           icon: mdi-flash
-          ping: p1-dongle-pro.home.
+          ping: p1-dongle-pro.lan.${DOMAIN}.
     - ADSB:
       - Adsb feeder:
           description: ADSB feeder statuspage
-          href: http://adsb-feeder.home.
-          ping: adsb-feeder.home.
-          icon: http://adsb-feeder.home.:8080/images/tar1090-favicon.png
-          siteMonitor: http://adsb-feeder.home./api/base_info
+          href: http://adsb-feeder.lan.${DOMAIN}.
+          ping: adsb-feeder.lan.${DOMAIN}.
+          icon: http://adsb-feeder.lan.${DOMAIN}.:8080/images/tar1090-favicon.png
+          siteMonitor: http://adsb-feeder.lan.${DOMAIN}./api/base_info
       - Adsb feeder map:
           description: ADSB feeder map
-          href: http://adsb-feeder.home.:8080
-          icon: http://adsb-feeder.home.:8080/images/tar1090-favicon.png
+          href: http://adsb-feeder.lan.${DOMAIN}.:8080
+          icon: http://adsb-feeder.lan.${DOMAIN}.:8080/images/tar1090-favicon.png
   settings.yaml: |
     title: talos1018
     layout:
