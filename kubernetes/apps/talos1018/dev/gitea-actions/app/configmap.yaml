@@ -14,3 +14,17 @@ data:
   subgid: |
     rootless:1:999
     rootless:1001:64535
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+# Shadows dockerd on PATH, so it runs inside rootlesskit's netns. dockerd
+# --ipv6 turns on forwarding, after which tap0 ignores slirp4netns' RAs:
+# no IPv6 address, route or DNS for the daemon.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gitea-actions-dind-wrapper
+data:
+  dockerd: |
+    #!/bin/sh
+    echo 2 > /proc/sys/net/ipv6/conf/tap0/accept_ra
+    exec /usr/local/bin/dockerd "$@"
