@@ -33,14 +33,14 @@ data:
     - ADSB:
       - Adsb feeder:
           description: ADSB feeder statuspage
-          href: http://adsb-feeder.lan.${DOMAIN}.
-          ping: adsb-feeder.lan.${DOMAIN}.
-          icon: http://adsb-feeder.lan.${DOMAIN}.:8080/images/tar1090-favicon.png
-          siteMonitor: http://adsb-feeder.lan.${DOMAIN}./api/base_info
+          href: http://oostenburg.lan.${DOMAIN}.
+          ping: oostenburg.lan.${DOMAIN}.
+          icon: http://oostenburg.lan.${DOMAIN}.:8080/images/tar1090-favicon.png
+          siteMonitor: http://oostenburg.lan.${DOMAIN}./api/base_info
       - Adsb feeder map:
           description: ADSB feeder map
-          href: http://adsb-feeder.lan.${DOMAIN}.:8080
-          icon: http://adsb-feeder.lan.${DOMAIN}.:8080/images/tar1090-favicon.png
+          href: http://oostenburg.lan.${DOMAIN}.:8080
+          icon: http://oostenburg.lan.${DOMAIN}.:8080/images/tar1090-favicon.png
   settings.yaml: |
     title: talos1018
     layout:
