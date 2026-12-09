@@ -9,9 +9,10 @@ spec:
     version: v1.14.7
   policy:
     debug: false
-    # No waitForVolumeDetach/nodrain: either makes tuppr own the drain, and its
-    # single unordered pass livelocks on Longhorn's instance-manager PDB. Talos
-    # ignores the 429 and leaves that pod up until reboot.
+    # tuppr drains and waits for detach before reboot. Since 0.5.13 it retries
+    # PDB refusals, so Longhorn's instance-manager goes last, once its volumes
+    # have detached (homeops-project#46).
+    waitForVolumeDetach: true
   # Alerts every node reboot trips. Held as a lease while the run is active;
   # faulted volumes, etcd quorum loss, crash loops and OOMs stay live.
   silences:
