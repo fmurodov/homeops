@@ -34,6 +34,13 @@ spec:
     existingSecret: gitea-runner-secret
     existingSecretKey: token
 
+    # The reach-gitea check uses wget; busybox's TLS can't handshake with the
+    # gateway's ECDSA P-384 certificate, Alpine's (LibreSSL) can.
+    init:
+      image:
+        repository: alpine
+        tag: 3.25.0
+
     global:
       storageClass: longhorn
 
