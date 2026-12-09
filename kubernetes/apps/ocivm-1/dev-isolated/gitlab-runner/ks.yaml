@@ -21,6 +21,9 @@ spec:
   prune: true
   wait: true
   postBuild:
+    # One job at a time: CI write bursts stall etcd on the shared boot disk.
+    substitute:
+      RUNNER_CONCURRENT: "1"
     substituteFrom:
       - kind: Secret
         name: cluster-secrets
