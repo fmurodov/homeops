@@ -55,7 +55,7 @@ data:
   # `concurrent` is the ceiling across all runners, not per runner: at the
   # limits below, 2 jobs can already claim 4 CPU and 8Gi.
   config.head.toml: |
-    concurrent = 2
+    concurrent = ${RUNNER_CONCURRENT:=2}
     check_interval = 10
     log_level = "info"
     shutdown_timeout = 30
