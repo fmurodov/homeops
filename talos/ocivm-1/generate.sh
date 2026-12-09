@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 # renovate: datasource=github-releases depName=siderolabs/talos
 TALOS_VERSION=v1.14.7
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-KUBERNETES_VERSION=v1.36.7
+KUBERNETES_VERSION=v1.36.8
 # Image Factory schematic: netbird
 INSTALL_IMAGE="factory.talos.dev/oracle-installer/7326f0cbca7a0e700ac1efa3f32e88df9ebe5010e6e842a8ed36fdc99ee98ead:$TALOS_VERSION"
 
