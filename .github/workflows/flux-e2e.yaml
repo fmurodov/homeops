@@ -18,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Flux
-        uses: fluxcd/flux2/action@2a9f4adcfb593eb9b2e04a2d21dfde59e3fc5663 # main
+        uses: fluxcd/flux2/action@6aedc27d4ce7a3966234b8b9be194245ce41103f # main
       - name: Setup Kubernetes
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
