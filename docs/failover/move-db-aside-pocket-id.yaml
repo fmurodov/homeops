@@ -26,7 +26,7 @@ spec:
           set -e
           cd /data
           suffix=pre-failover-$(date -u +%Y%m%dT%H%M%SZ)
-          for f in pocket-id.db pocket-id.db-wal pocket-id.db-shm .pocket-id.db-litestream; do
+          for f in pocket-id.db pocket-id.db-wal pocket-id.db-shm .pocket-id.db-litestream francis.db francis.db-wal francis.db-shm; do
             if [ -e "$f" ]; then mv "$f" "$f.$suffix"; fi
           done
           ls -la
