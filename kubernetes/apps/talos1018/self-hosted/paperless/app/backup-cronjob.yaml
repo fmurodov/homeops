@@ -123,6 +123,7 @@ spec:
                   echo "Upload completed successfully at $(date)"
                   echo "Files synced: $FILE_COUNT to docs-export/"
                   echo "Backup job completed successfully"
+                  wget -q -T 10 -O /dev/null "$HC_PING_URL"
               volumeMounts:
                 - name: export
                   mountPath: /export
@@ -132,6 +133,12 @@ spec:
                   readOnly: true
                 - name: shared
                   mountPath: /shared
+              env:
+                - name: HC_PING_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-secret
+                      key: HC_PING_URL
               resources:
                 requests:
                   cpu: 10m

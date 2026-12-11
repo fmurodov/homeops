@@ -28,7 +28,7 @@ spec:
             runAsGroup: 1000
             seccompProfile:
               type: RuntimeDefault
-          containers:
+          initContainers:
             - name: talos-backup
               image: ghcr.io/siderolabs/talos-backup:v0.1.0-beta.3@sha256:05c86663b251a407551dc948097e32e163a345818117eb52c573b0447bd0c7a7
               command: ["/talos-backup"]
@@ -67,6 +67,28 @@ spec:
                 - name: talos-secrets
                   mountPath: /var/run/secrets/talos.dev
                   readOnly: true
+          # runs only after the backup succeeded
+          containers:
+            - name: ping
+              image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+              command: ["sh", "-c", 'curl -fsS -m 10 --retry 5 -o /dev/null "$HC_PING_URL"']
+              env:
+                - name: HC_PING_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: talos-backup-b2
+                      key: HC_PING_URL
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
           volumes:
             # holds the plain and the encrypted snapshot (~0.5 GiB each)
             - name: tmp
