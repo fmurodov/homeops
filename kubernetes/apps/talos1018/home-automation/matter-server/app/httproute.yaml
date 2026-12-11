@@ -30,5 +30,5 @@ spec:
               - name: Strict-Transport-Security
                 value: max-age=31536000
       backendRefs:
-        - name: oauth2-proxy
+        - name: oauth2-proxy-matter-server
           port: 4180

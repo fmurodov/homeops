@@ -11,3 +11,5 @@ resources:
   - configmap-git-sync.yaml
   - esphome-git-secret.sops.yaml
   - httproute.yaml
+  - networkpolicy.yaml
+  - ./oauth2-proxy

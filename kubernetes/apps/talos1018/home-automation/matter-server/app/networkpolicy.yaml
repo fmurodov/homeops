@@ -14,7 +14,7 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: oauth2-proxy
+            app.kubernetes.io/instance: oauth2-proxy-matter-server
         - matchLabels:
             app.kubernetes.io/name: home-assistant
       toPorts:
