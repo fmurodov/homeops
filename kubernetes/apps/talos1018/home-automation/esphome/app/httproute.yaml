@@ -28,5 +28,5 @@ spec:
               - name: Strict-Transport-Security
                 value: max-age=31536000
       backendRefs:
-        - name: esphome-http
-          port: 6052
+        - name: oauth2-proxy-esphome
+          port: 4180

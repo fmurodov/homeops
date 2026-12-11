@@ -27,7 +27,8 @@ spec:
           image: "ghcr.io/esphome/esphome:2026.11.3@sha256:8a5dce607bbb74329710d272a093a77f4259cd5c57a072e59241f1239454f58f"
           imagePullPolicy: IfNotPresent
           command: ["esphome-device-builder"]
-          args: ["--host", "::", "/config"]
+          # Pod network only, where the CiliumNetworkPolicy applies; not the Multus LANs.
+          args: ["--host", "$(POD_IP)", "/config"]
           ports:
             - name: http
               containerPort: 6052
@@ -39,16 +40,10 @@ spec:
               value: "https://esphome.${CLUSTER_DOMAIN}"
             - name: ESPHOME_DASHBOARD_USE_PING
               value: "true"
-            - name: USERNAME
+            - name: POD_IP
               valueFrom:
-                secretKeyRef:
-                  name: esphome-secret
-                  key: USERNAME
-            - name: PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: esphome-secret
-                  key: PASSWORD
+                fieldRef:
+                  fieldPath: status.podIP
           volumeMounts:
             - mountPath: /config
               name: data
