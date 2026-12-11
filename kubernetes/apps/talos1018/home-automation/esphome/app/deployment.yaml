@@ -28,7 +28,8 @@ spec:
           imagePullPolicy: IfNotPresent
           command: ["esphome-device-builder"]
           # Pod network only, where the CiliumNetworkPolicy applies; not the Multus LANs.
-          args: ["--host", "$(POD_IP)", "/config"]
+          # Same for the remote-build listener (:6055), if it is ever turned on in Settings.
+          args: ["--host", "$(POD_IP)", "--remote-build-host", "$(POD_IP)", "/config"]
           ports:
             - name: http
               containerPort: 6052
