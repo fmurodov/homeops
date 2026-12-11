@@ -165,11 +165,6 @@ spec:
               value: "true"
             - name: EMAIL_LOGIN_CODES
               value: enabled
-            # Read once by the v3 upgrade to carry these into user preferences; drop after.
-            - name: EMAIL_LOGIN_NOTIFICATION_ENABLED
-              value: "true"
-            - name: EMAIL_API_KEY_EXPIRATION_ENABLED
-              value: "true"
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
