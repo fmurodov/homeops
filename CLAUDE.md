@@ -33,6 +33,7 @@ Versions: `talos/<cluster>/generate.sh` (Talos, Kubernetes) and the HelmReleases
 - Use `${CLUSTER_DOMAIN}`, `${DOMAIN}`, `${IPV6_PREFIX_GUA}` etc. from `cluster-secrets`; never hardcode
   domains or addresses that a variable covers.
 - Never edit `talos/*/clusterconfig/` (generated) or `kubernetes/clusters/*/flux-system/` (Flux-managed).
+- Pocket ID clients and groups are in fmurodov-tf `pocketid/`; change them there, not in the UI.
 - Prefer raw Deployment + Service + HTTPRoute; Helm only for upstream charts that ship CRDs/RBAC/webhooks.
   If a chart supports `route:`, use it instead of a separate HTTPRoute.
 

@@ -26,6 +26,7 @@ docs/                     # Runbooks: disaster recovery, failover to ocivm-1
 - Secrets: SOPS + age, one key per cluster
 - Updates: Renovate, one Talos and one Kubernetes PR per cluster; tuppr rolls them out
 - CI validates every push
+- Cloud side (DNS, tunnels, OCI, NetBird, Pocket ID clients and groups) is OpenTofu in [fmurodov-tf](https://gitlab.com/fmurodov/fmurodov-tf)
 
 See [kubernetes/README.md](kubernetes/README.md), [talos/talos1018/README.md](talos/talos1018/README.md) and [talos/ocivm-1/README.md](talos/ocivm-1/README.md).
 
