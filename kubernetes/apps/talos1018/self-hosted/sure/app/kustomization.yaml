@@ -8,6 +8,8 @@ resources:
   - ./sure-secret.sops.yaml
   - ./configmap.yaml
   - ./postgres.yaml
+  - ./postgres-cluster.yaml
+  - ./postgres-s3-secret.sops.yaml
   - ./redis.yaml
   - ./deployment.yaml
   - ./service.yaml

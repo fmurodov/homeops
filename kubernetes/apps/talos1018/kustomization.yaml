@@ -21,6 +21,9 @@ resources:
   # Distributed block storage
   - ./longhorn/ks.yaml
 
+  # Postgres operator (CloudNativePG)
+  - ./database
+
   - ./security
 
   # MCP servers for Claude (read-only)

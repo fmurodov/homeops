@@ -67,7 +67,7 @@ spec:
             - name: READSB_AIRCRAFT_JSON
               value: "http://readsb/data/aircraft.json"
             - name: DB_HOST
-              value: "skystats-db"
+              value: "skystats-pg-rw"
             - name: DB_PORT
               value: "5432"
             - name: DB_USER
@@ -77,8 +77,8 @@ spec:
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: skystats-secret
-                  key: DB_PASSWORD
+                  name: skystats-pg-app
+                  key: password
             - name: LAT
               valueFrom:
                 secretKeyRef:

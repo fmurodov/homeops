@@ -43,8 +43,8 @@ spec:
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: netbox-secret
-                  key: POSTGRES_PASSWORD
+                  name: netbox-pg-app
+                  key: password
             - name: SECRET_KEY
               valueFrom:
                 secretKeyRef:

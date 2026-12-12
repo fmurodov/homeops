@@ -11,12 +11,14 @@ spec:
     secretRef:
       name: sops-age
   dependsOn:
+    - name: cloudnative-pg-config
     - name: longhorn-config
       namespace: flux-system
     - name: readsb
   interval: 1h
   retryInterval: 1m
-  timeout: 5m
+  # The first start imports the old database.
+  timeout: 15m
   sourceRef:
     kind: GitRepository
     name: flux-system

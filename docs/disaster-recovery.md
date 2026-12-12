@@ -42,6 +42,29 @@ Other copies, if Longhorn's are not enough:
 - Home Assistant: its own backups in B2, the ones the [test copy](#home-assistant-test-copy) restores.
   `configuration.yaml` is in git (`home-assistant/app/configuration.yaml`), not on the volume.
 - Wishlist and Pocket ID: Litestream in R2, see [failover.md](failover.md).
+- Postgres (netbox, sure, skystats): CloudNativePG archives WAL and takes a nightly base backup
+  to B2 `talos1018-longhorn/cnpg/<cluster>` (14 days). Restore to any point in time as a new
+  cluster, then point the app at it:
+
+  ```yaml
+  apiVersion: postgresql.cnpg.io/v1
+  kind: Cluster
+  metadata:
+    name: netbox-pg-restore
+  spec:
+    instances: 1
+    imageCatalogRef: {apiGroup: postgresql.cnpg.io, kind: ClusterImageCatalog, name: postgresql, major: 19}
+    storage: {size: 5Gi}
+    bootstrap:
+      recovery:
+        source: netbox-pg
+        # recoveryTarget: {targetTime: "2026-12-24 10:00:00+00"}
+    externalClusters:
+      - name: netbox-pg
+        plugin:
+          name: barman-cloud.cloudnative-pg.io
+          parameters: {barmanObjectName: netbox-pg, serverName: netbox-pg}
+  ```
 - ESPHome: configs in GitHub `fmurodov/esphome-config`, `secrets.yaml` here in SOPS.
 
 ## 1. Restore a volume in the cluster
@@ -214,8 +237,8 @@ On Linux, `sudo mount -o loop,ro pvc-*.img /mnt` after the `e2fsck` works too.
 - SQLite apps: copy the `.db`, `-wal` and `-shm` together, then
   `sqlite3 copy.db "pragma integrity_check"` (open a copy, since opening
   checkpoints the WAL into the file).
-- Postgres volumes (netbox, sure, skystats): start a matching `postgres` image
-  on the extracted data directory and let it run crash recovery.
+- Postgres volumes (netbox, sure, skystats): start `ghcr.io/cloudnative-pg/postgresql:19-standard-trixie`
+  with `PGDATA` set to the extracted `pgdata` directory and let it run crash recovery.
 
 ### Boot Home Assistant from the files
 
