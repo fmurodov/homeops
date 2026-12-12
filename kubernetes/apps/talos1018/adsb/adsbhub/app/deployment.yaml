@@ -59,6 +59,13 @@ spec:
                 secretKeyRef:
                   name: adsbhub-config
                   key: ADSBHUB_CLIENTKEY
+          livenessProbe:
+            exec:
+              command: ["/scripts/healthcheck.sh"]
+            initialDelaySeconds: 3600
+            periodSeconds: 600
+            timeoutSeconds: 30
+            failureThreshold: 3
           resources:
             limits:
               cpu: "0.02"

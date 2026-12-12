@@ -92,10 +92,10 @@ spec:
             # Aggregators the ultrafeeder image can feed directly
             # (beast_reduce_plus_out + mlat-client), no separate container
             # needed: adsb.fi, planespotters.net, adsb.lol, airplanes.live,
-            # theairtraffic.com, avdelphi.com, FlightDeck (no MLAT), Planescope
-            # and planedata.io.
+            # theairtraffic.com, avdelphi.com, FlightDeck (no MLAT), Planescope,
+            # planedata.io and ADSBExchange (uuid from UUID).
             - name: ULTRAFEEDER_CONFIG
-              value: "adsb,feed.adsb.fi,30004,beast_reduce_plus_out;mlat,feed.adsb.fi,31090;adsb,feed.planespotters.net,30004,beast_reduce_plus_out;mlat,mlat.planespotters.net,31090;adsb,in.adsb.lol,30004,beast_reduce_plus_out;mlat,in.adsb.lol,31090;adsb,feed.airplanes.live,30004,beast_reduce_plus_out;mlat,feed.airplanes.live,31090;adsb,feed.theairtraffic.com,30004,beast_reduce_plus_out;mlat,mlat.theairtraffic.com,31090;adsb,data.avdelphi.com,24999,beast_reduce_plus_out;adsb,feed.tryflightdeck.com,30004,beast_reduce_plus_out;adsb,feed.planescope.app,30004,beast_reduce_plus_out;mlat,feed.planescope.app,31090;adsb,feed.planedata.io,30004,beast_reduce_plus_out;mlat,feed.planedata.io,31090"
+              value: "adsb,feed.adsb.fi,30004,beast_reduce_plus_out;mlat,feed.adsb.fi,31090;adsb,feed.planespotters.net,30004,beast_reduce_plus_out;mlat,mlat.planespotters.net,31090;adsb,in.adsb.lol,30004,beast_reduce_plus_out;mlat,in.adsb.lol,31090;adsb,feed.airplanes.live,30004,beast_reduce_plus_out;mlat,feed.airplanes.live,31090;adsb,feed.theairtraffic.com,30004,beast_reduce_plus_out;mlat,mlat.theairtraffic.com,31090;adsb,data.avdelphi.com,24999,beast_reduce_plus_out;adsb,feed.tryflightdeck.com,30004,beast_reduce_plus_out;adsb,feed.planescope.app,30004,beast_reduce_plus_out;mlat,feed.planescope.app,31090;adsb,feed.planedata.io,30004,beast_reduce_plus_out;mlat,feed.planedata.io,31090;adsb,feed1.adsbexchange.com,30004,beast_reduce_plus_out;mlat,feed.adsbexchange.com,31090"
             - name: TAR1090_USEROUTEAPI
               value: "true"
             # Enables type/registration fields in aircraft.json, used by skystats.

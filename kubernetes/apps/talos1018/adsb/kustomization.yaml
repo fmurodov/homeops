@@ -10,7 +10,6 @@ resources:
   - ./piaware/ks.yaml
   - ./flightradar24/ks.yaml
   - ./airnavradar/ks.yaml
-  - ./adsbexchange/ks.yaml
   - ./adsbhub/ks.yaml
   - ./radarvirtuel/ks.yaml
   - ./opensky-network/ks.yaml

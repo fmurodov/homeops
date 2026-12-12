@@ -4,15 +4,15 @@ Star-topology ADS-B feeder stack: one external SDR receiver feeds `readsb`,
 which re-broadcasts in-cluster to the other feeders plus a local map/API.
 
 ```
-[External SDR] ─Beast:30005─► readsb ─┬─► piaware / flightradar24 / airnavradar / adsbexchange /
-                                       │   planefinder / adsbhub / radarvirtuel / opensky-network
+[External SDR] ─Beast:30005─► readsb ─┬─► piaware / flightradar24 / airnavradar / planefinder /
+                                       │   adsbhub / radarvirtuel / opensky-network
                                        ├─► adsb-api (REAPI :30152, cached via redis)
                                        │     used by readsb's tar1090 route overlay
                                        └─► skystats (aircraft.json :80 → skystats-db)
 ```
 
 `readsb` also feeds adsb.fi, planespotters.net, adsb.lol, airplanes.live,
-theairtraffic.com, avdelphi.com, FlightDeck, Planescope and planedata.io directly via `ULTRAFEEDER_CONFIG` — no
+theairtraffic.com, avdelphi.com, FlightDeck, Planescope, planedata.io and ADSBExchange directly via `ULTRAFEEDER_CONFIG` — no
 separate container needed for those.
 
 ## Apps
@@ -24,7 +24,6 @@ separate container needed for those.
 | `piaware` | Feeds FlightAware | `piaware.${CLUSTER_DOMAIN}` |
 | `flightradar24` | Feeds FlightRadar24 | `fr24.${CLUSTER_DOMAIN}` |
 | `airnavradar` | Feeds AirNav Radar | – |
-| `adsbexchange` | Feeds ADSBExchange | – |
 | `adsbhub` | Feeds ADSBHub.org (via readsb's SBS port, `:30003`) | – |
 | `radarvirtuel` | Feeds RadarVirtuel | – |
 | `opensky-network` | Feeds OpenSky Network | – |
@@ -41,7 +40,6 @@ feeders: `EXTERNAL_BEASTHOST`, `FEEDER_SITENAME`, `FEEDER_LAT`,
 Per-app credentials live in that app's own secret: `piaware-config`,
 `planefinder-config`, `flightradar24-config`, `airnavradar-config`,
 `adsbhub-config`, `radarvirtuel-config`, `opensky-config`, `skystats-secret`.
-`adsbexchange` has none.
 
 ## Notes
 

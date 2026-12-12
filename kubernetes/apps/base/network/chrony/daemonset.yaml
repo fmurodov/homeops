@@ -45,6 +45,11 @@ spec:
           ports:
             - containerPort: 123
               protocol: UDP
+          livenessProbe:
+            exec:
+              command: ["chronyc", "-n", "tracking"]
+            periodSeconds: 60
+            timeoutSeconds: 10
           volumeMounts:
             - name: run
               mountPath: /run/chrony

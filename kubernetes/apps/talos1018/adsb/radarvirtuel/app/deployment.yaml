@@ -63,6 +63,13 @@ spec:
                 secretKeyRef:
                   name: adsb-config
                   key: FEEDER_UUID
+          livenessProbe:
+            exec:
+              command: ["/scripts/healthcheck.sh"]
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 30
+            failureThreshold: 3
           resources:
             # Steady state is ~49Mi against the old 50Mi cap, and the old 0.02
             # CPU cap throttled 98% of periods.

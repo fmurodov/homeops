@@ -35,4 +35,3 @@ data:
   LLM_MAX_ITEMS_PER_CALL: "5"
   # gemma3:4b fails strict mode on most batches; auto then retries each with none.
   LLM_JSON_MODE: "none"
-  AI_DEBUG_MODE: "true"

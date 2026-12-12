@@ -63,6 +63,13 @@ spec:
                 secretKeyRef:
                   name: opensky-config
                   key: OPENSKY_SERIAL
+          livenessProbe:
+            exec:
+              command: ["/scripts/healthcheck.sh"]
+            initialDelaySeconds: 3600
+            periodSeconds: 600
+            timeoutSeconds: 30
+            failureThreshold: 3
           resources:
             limits:
               cpu: "0.02"
