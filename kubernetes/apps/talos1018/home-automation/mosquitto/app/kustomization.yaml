@@ -10,3 +10,4 @@ resources:
   - configmap.yaml
   - certificate.yaml
   - mosquitto-secret.sops.yaml
+  - mosquitto-clients-secret.sops.yaml

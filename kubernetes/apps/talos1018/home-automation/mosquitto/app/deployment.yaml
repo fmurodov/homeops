@@ -19,6 +19,9 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: mosquitto
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9234"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -70,6 +73,37 @@ spec:
             limits:
               cpu: "0.1"
               memory: "50Mi"
+            requests:
+              cpu: "0.001"
+              memory: "10Mi"
+        - name: exporter
+          image: docker.io/sapcc/mosquitto-exporter:0.8.0@sha256:241570341cd144c27ca0952255a2726a4964b7397bfed93a98707b32eb06858c
+          env:
+            - name: BROKER_ENDPOINT
+              value: tcp://[::1]:1883
+            - name: BIND_ADDRESS
+              value: "[::]:9234"
+            - name: MQTT_USER
+              value: exporter
+            - name: MQTT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: mosquitto-clients
+                  key: exporter
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          ports:
+            - name: metrics
+              containerPort: 9234
+          resources:
+            limits:
+              memory: "32Mi"
             requests:
               cpu: "0.001"
               memory: "10Mi"

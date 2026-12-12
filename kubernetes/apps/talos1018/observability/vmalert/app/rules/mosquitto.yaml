@@ -1,0 +1,21 @@
+---
+groups:
+  - name: mosquitto
+    rules:
+      - alert: MosquittoMetricsMissing
+        expr: 'absent_over_time(broker_uptime[10m])'
+        labels:
+          severity: warning
+        annotations:
+          summary: "No Mosquitto broker metrics for 10 minutes"
+          description: "The exporter sidecar can't reach the broker or isn't scraped."
+
+      # HA, 3 Itho modules and the exporter.
+      - alert: MosquittoClientMissing
+        expr: 'broker_clients_connected < 5'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "An MQTT client is disconnected"
+          description: "{{ $value }} clients connected to Mosquitto, expected at least 5."
