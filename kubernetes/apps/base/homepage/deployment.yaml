@@ -42,6 +42,8 @@ spec:
               value: https://pid.${DOMAIN}
             - name: HOMEPAGE_OIDC_NAME
               value: Pocket ID
+            - name: HOMEPAGE_OIDC_AUTO_LOGIN
+              value: "true"
           envFrom:
             - secretRef:
                 name: homepage-secret
