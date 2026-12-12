@@ -12,6 +12,15 @@ groups:
         annotations:
           summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} is crash looping"
 
+      # Slow loops (e.g. a liveness probe every ~12m) stay under the 1h rule.
+      - alert: KubePodRestartingOften
+        expr: 'increase(kube_pod_container_status_restarts_total[6h]) > 6'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} restarted more than 6 times in 6h"
+
       # A Job's failed pods outlive its successful retry (kept with the
       # job history for days); KubeJobFailed covers Jobs instead.
       - alert: KubePodNotReady
