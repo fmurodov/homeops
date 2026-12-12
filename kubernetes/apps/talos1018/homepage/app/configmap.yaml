@@ -30,6 +30,21 @@ data:
           href: http://p1-dongle-pro.lan.${DOMAIN}./
           icon: mdi-flash
           ping: p1-dongle-pro.lan.${DOMAIN}.
+      - Ventilation:
+          description: Itho HRU ECO 300
+          href: http://itho-hru.lan.${DOMAIN}./
+          icon: mdi-fan
+          ping: itho-hru.lan.${DOMAIN}.
+      - Heat pump:
+          description: Itho WPU 45KC-5G
+          href: http://itho-wpu.lan.${DOMAIN}./
+          icon: mdi-heat-pump
+          ping: itho-wpu.lan.${DOMAIN}.
+      - Floor heating:
+          description: Itho Autotemp
+          href: http://itho-autotemp.lan.${DOMAIN}./
+          icon: mdi-radiator
+          ping: itho-autotemp.lan.${DOMAIN}.
     - ADSB:
       - Adsb feeder:
           description: ADSB feeder statuspage
