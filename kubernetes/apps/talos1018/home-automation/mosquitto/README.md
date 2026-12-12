@@ -6,20 +6,22 @@ MQTT broker for the home-automation namespace.
 
 | Port | Transport | Used by |
 | ---- | --------- | ------- |
-| 1883 | plaintext | Itho add-ons (ventilation, heat pump, Autotemp) |
-| 8883 | TLS       | Home Assistant, any future TLS-capable client |
+| 1883 | plaintext | Itho add-ons, Home Assistant (in-cluster), metrics exporter |
+| 8883 | TLS       | Any TLS-capable client |
 
-Both listeners require authentication — `per_listener_settings` is left at its
-default of `false`, so `allow_anonymous` and `password_file` are global rather
-than per-listener.
+Both listeners require authentication: the `password-file` and `acl-file`
+plugins are loaded with `global_plugin` (the `password_file`/`acl_file` options
+are deprecated in 2.1 and go away in 3.0).
 
 Plaintext stays open because the Itho add-on cannot do TLS: its MQTT task is
 built on a plain `WiFiClient`, and the firmware's `WiFiClientSecure` is reserved
 for firmware update checks. Nothing on the broker side can change that.
 
-There are no topic ACLs — every authenticated client may read and write any
-topic. Adding an `acl_file` alongside `password_file` is the way to scope a
-client to its own topic tree if that is ever wanted.
+## ACL
+
+`acl` in `app/configmap.yaml`. Each Itho module only gets its base topic,
+Home Assistant and `admin` get everything, `exporter` only reads `$SYS/#`.
+Users not listed get nothing. Changes apply after Reloader restarts the broker.
 
 ## Addressing and DNS
 
@@ -29,8 +31,10 @@ The broker is in Cilium's `internal-pool` (`service.kubernetes.io/topology: inte
 
 ## Credentials
 
-Five users: `homeassistant`, `ithohru` (the ventilation add-on), `itho-wpu`
-(the heat pump add-on), `itho-autotemp` (the Autotemp add-on) and `esphome`.
+Users: `homeassistant`, `ithohru` (the ventilation add-on), `itho-wpu`
+(the heat pump add-on), `itho-autotemp` (the Autotemp add-on), `esphome`,
+`exporter` (metrics sidecar) and `admin` (debugging). Plain passwords for
+`exporter` and `admin` are in `app/mosquitto-clients-secret.sops.yaml`.
 The Itho add-ons themselves are described in [docs/itho-wifi.md](../../../../../docs/itho-wifi.md).
 `esphome` is unused today: no device in esphome-config has an `mqtt:` block.
 
@@ -58,3 +62,8 @@ Mosquitto 2.0 warns that the password file is not owned by the `mosquitto`
 user and that "future versions will refuse to load" it. Kubernetes always owns
 projected secret files as `root:<fsGroup>`, so this cannot be fixed from here —
 it is a constraint to watch when the image is bumped.
+
+## Metrics
+
+The `exporter` sidecar (sapcc/mosquitto-exporter) turns `$SYS` into Prometheus
+metrics on :9234. Grafana dashboard `mosquitto`, alerts in vmalert's `mosquitto.yaml`.

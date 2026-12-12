@@ -4,6 +4,9 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: mosquitto-config
+  annotations:
+    # Keeps Flux envsubst off $SYS.
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 data:
   mosquitto.conf: |
     persistence true
@@ -11,10 +14,35 @@ data:
     log_dest stdout
 
     allow_anonymous false
-    password_file /mosquitto/secrets/password_file
+    global_plugin /usr/lib/mosquitto_password_file.so
+    plugin_opt_password_file /mosquitto/secrets/password_file
+    global_plugin /usr/lib/mosquitto_acl_file.so
+    plugin_opt_acl_file /mosquitto/config/acl
 
     listener 1883
 
     listener 8883
     certfile /mosquitto/certs/tls.crt
     keyfile /mosquitto/certs/tls.key
+  acl: |
+    user homeassistant
+    topic readwrite #
+
+    user ithohru
+    topic readwrite ithohru/#
+
+    user itho-wpu
+    topic readwrite ithowpu/#
+
+    user itho-autotemp
+    topic readwrite ithotemp/#
+
+    user esphome
+    topic readwrite esphome/#
+
+    user exporter
+    topic read $SYS/#
+
+    user admin
+    topic readwrite #
+    topic read $SYS/#

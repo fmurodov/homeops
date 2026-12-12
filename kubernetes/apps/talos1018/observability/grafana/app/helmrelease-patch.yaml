@@ -57,6 +57,12 @@ spec:
           datasource:
             - name: DS_PROMETHEUS
               value: VictoriaMetrics
+        mosquitto:
+          gnetId: 17721
+          revision: 1
+          datasource:
+            - name: DS_PROMETHEUS
+              value: VictoriaMetrics
         n8n-system-health:
           gnetId: 24474
           revision: 1

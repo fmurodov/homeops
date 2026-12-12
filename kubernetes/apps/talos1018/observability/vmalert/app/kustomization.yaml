@@ -12,6 +12,7 @@ configMapGenerator:
     behavior: merge
     files:
       - ./rules/longhorn.yaml
+      - ./rules/mosquitto.yaml
       - ./rules/tunnel.yaml
       - ./rules/thread.yaml
       - ./rules/vulnerabilities.yaml
