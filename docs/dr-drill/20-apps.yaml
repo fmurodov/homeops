@@ -24,9 +24,13 @@ spec:
             limits: {memory: 3Gi}
           volumeMounts:
             - {name: config, mountPath: /config}
+            - {name: configuration, mountPath: /config/configuration.yaml, subPath: configuration.yaml, readOnly: true}
       volumes:
         - name: config
           persistentVolumeClaim: {claimName: ha-config}
+        # Created from git, see docs/disaster-recovery.md section 1.
+        - name: configuration
+          configMap: {name: ha-configuration}
 ---
 # Throwaway secret key, no OIDC, Tika off, Redis as a sidecar.
 apiVersion: apps/v1
