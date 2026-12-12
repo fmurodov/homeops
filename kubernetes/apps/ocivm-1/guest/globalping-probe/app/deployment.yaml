@@ -22,7 +22,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: globalping-probe
-          image: docker.io/globalping/globalping-probe:0.55.0@sha256:d501b7d0aceca574bbb35d3be22f6b15047683ebd2ad1bac7a2eef0077432c26
+          image: docker.io/globalping/globalping-probe:0.55.1@sha256:09bbfb2775050f309d66c4e6aa1eca8ad2795bd29a9b4037a5821953fbad1ab0
           env:
             # Adopts the probe to the account; without it, adopt it by hand.
             - name: GP_ADOPTION_TOKEN
