@@ -82,6 +82,19 @@ spec:
               mountPath: /etc/litestream.yml
               subPath: restore.yml
               readOnly: true
+        # Pocket ID v3 keeps its actor runtime (rate limits, jobs) in a second file.
+        - name: restore-francis
+          image: litestream/litestream:0.5.20@sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
+          args: [restore, -config, /etc/litestream.yml, -if-db-not-exists, -if-replica-exists, /data/francis.db]
+          envFrom: *r2-secret
+          securityContext: *sidecar-security
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: litestream
+              mountPath: /etc/litestream.yml
+              subPath: restore.yml
+              readOnly: true
         - name: litestream
           image: litestream/litestream:0.5.20@sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
           restartPolicy: Always
