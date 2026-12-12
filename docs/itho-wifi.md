@@ -19,7 +19,7 @@ plaintext MQTT on port 1883. The add-on cannot do TLS; see the
 
 | Hostname | Connected to | Device fw | Broker user | Base topic |
 | -------- | ------------ | --------- | ----------- | ---------- |
-| `itho-hru` | HRU ECO 300 ventilation | — | `ithohru` | `ithohru` |
+| `itho-hru` | HRU ECO 300 ventilation | — | `itho-hru` | `ithohru` |
 | `itho-wpu` | WPU 45KC-5G heat pump | 37 | `itho-wpu` | `ithowpu` |
 | `itho-autotemp` | Autotemp Spider floor heating controller | 10 | `itho-autotemp` | `ithotemp` |
 
@@ -27,8 +27,8 @@ Home Assistant MQTT Discovery is **off** on every module — the `ithodaalderop`
 creates the entities instead. API and web authentication are on; turn API auth off
 temporarily only when reading device settings over the REST API.
 
-The broker user names must match exactly (`itho-wpu` with the hyphen; `ithowpu` is
-refused), and their hashes must be generated with the broker's own mosquitto version.
+The broker user is the hostname; the base topic is the add-on default and differs.
+Passwords are in `mosquitto-clients-secret.sops.yaml`.
 
 ## Home Assistant
 

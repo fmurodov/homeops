@@ -28,7 +28,7 @@ data:
     user homeassistant
     topic readwrite #
 
-    user ithohru
+    user itho-hru
     topic readwrite ithohru/#
 
     user itho-wpu
