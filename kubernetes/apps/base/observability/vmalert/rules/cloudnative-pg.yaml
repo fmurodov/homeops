@@ -1,0 +1,35 @@
+---
+groups:
+  - name: cloudnative-pg
+    rules:
+      - alert: CNPGInstanceDown
+        expr: 'cnpg_collector_up == 0'
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Postgres {{ $labels.namespace }}/{{ $labels.pod }} is down"
+
+      - alert: CNPGWALArchivingFailing
+        expr: 'cnpg_pg_stat_archiver_last_failed_time > cnpg_pg_stat_archiver_last_archived_time'
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "WAL archiving fails for {{ $labels.namespace }}/{{ $labels.pod }}"
+
+      - alert: CNPGBackupStale
+        expr: 'time() - max by (namespace, cnpg_io_cluster) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp > 0) > 26 * 3600'
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "No base backup of {{ $labels.namespace }}/{{ $labels.cnpg_io_cluster }} for 26h"
+
+      - alert: CNPGReplicaLagging
+        expr: 'cnpg_pg_replication_in_recovery == 1 and cnpg_pg_replication_lag > 3600'
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Replica {{ $labels.namespace }}/{{ $labels.pod }} is {{ $value | humanizeDuration }} behind"

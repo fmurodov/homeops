@@ -13,6 +13,7 @@ configMapGenerator:
       - ./rules/kubernetes-workloads.yaml
       - ./rules/storage.yaml
       - ./rules/backups.yaml
+      - ./rules/cloudnative-pg.yaml
       - ./rules/certificates.yaml
       - ./rules/control-plane.yaml
       - ./rules/coredns.yaml

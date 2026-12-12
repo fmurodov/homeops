@@ -121,6 +121,8 @@ spec:
           url: https://raw.githubusercontent.com/cilium/cilium/v1.20.5/install/kubernetes/cilium/files/cilium-operator/dashboards/cilium-operator-dashboard.json
         cilium-hubble:
           url: https://raw.githubusercontent.com/cilium/cilium/v1.20.5/install/kubernetes/cilium/files/hubble/dashboards/hubble-dashboard.json
+        cloudnative-pg:
+          url: https://raw.githubusercontent.com/cloudnative-pg/grafana-dashboards/cluster-v0.0.6/charts/cluster/grafana-dashboard.json
         kubernetes-system-coredns:
           gnetId: 15762
           revision: 22
