@@ -66,6 +66,13 @@ spec:
                   key: AIRNAVRADAR_SHARING_KEY
             - name: ENABLE_MLAT
               value: "true"
+          livenessProbe:
+            exec:
+              command: ["/healthcheck.sh"]
+            initialDelaySeconds: 3600
+            periodSeconds: 600
+            timeoutSeconds: 30
+            failureThreshold: 3
           resources:
             limits:
               cpu: "0.02"

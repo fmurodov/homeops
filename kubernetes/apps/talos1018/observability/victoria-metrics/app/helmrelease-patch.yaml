@@ -18,14 +18,14 @@ spec:
         extraScrapeConfigs:
           - job_name: longhorn
             kubernetes_sd_configs:
-              - role: endpoints
+              - role: endpointslice
                 namespaces:
                   names:
                     - longhorn-system
             relabel_configs:
               - source_labels:
                   - __meta_kubernetes_service_name
-                  - __meta_kubernetes_endpoint_port_name
+                  - __meta_kubernetes_endpointslice_port_name
                 action: keep
                 regex: longhorn-backend;manager
 
@@ -33,29 +33,34 @@ spec:
           - job_name: ultrafeeder
             metrics_path: /metrics
             kubernetes_sd_configs:
-              - role: endpoints
+              - role: endpointslice
                 namespaces:
                   names:
                     - adsb
             relabel_configs:
               - source_labels:
                   - __meta_kubernetes_service_name
-                  - __meta_kubernetes_endpoint_port_name
+                  - __meta_kubernetes_endpointslice_port_name
                 action: keep
                 regex: readsb;http
+              # Dual-stack Service: one slice per family.
+              - source_labels:
+                  - __meta_kubernetes_endpointslice_address_type
+                action: keep
+                regex: IPv6
 
           # Job name is hardcoded in dashboard 11313; data refreshes every 60s.
           - job_name: unpoller
             scrape_interval: 60s
             kubernetes_sd_configs:
-              - role: endpoints
+              - role: endpointslice
                 namespaces:
                   names:
                     - observability
             relabel_configs:
               - source_labels:
                   - __meta_kubernetes_service_name
-                  - __meta_kubernetes_endpoint_port_name
+                  - __meta_kubernetes_endpointslice_port_name
                 action: keep
                 regex: unpoller;metrics
 

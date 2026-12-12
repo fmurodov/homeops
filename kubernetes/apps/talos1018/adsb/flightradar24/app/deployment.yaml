@@ -49,6 +49,13 @@ spec:
               value: "0.0.0.0"
           ports:
             - containerPort: 8754
+          livenessProbe:
+            exec:
+              command: ["/scripts/healthcheck.sh"]
+            initialDelaySeconds: 600
+            periodSeconds: 600
+            timeoutSeconds: 30
+            failureThreshold: 3
           resources:
             limits:
               cpu: "0.02"

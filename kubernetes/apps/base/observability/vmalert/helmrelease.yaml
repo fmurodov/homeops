@@ -42,9 +42,11 @@ spec:
         configCheckInterval: 1m
       datasource:
         url: http://victoria-metrics-victoria-metrics-single-server:8428
-      remote:
-        write:
-          url: http://victoria-metrics-victoria-metrics-single-server:8428
+      remoteWrite:
+        url: http://victoria-metrics-victoria-metrics-single-server:8428
+      # Restores alert state after a restart.
+      remoteRead:
+        url: http://victoria-metrics-victoria-metrics-single-server:8428
       # Every Alertmanager peer, not the Service: an alert must reach both
       # for either to send it if the other is down.
       notifiers:

@@ -56,6 +56,13 @@ spec:
                   key: PLANEFINDER_SHARECODE
           ports:
             - containerPort: 30053
+          livenessProbe:
+            exec:
+              command: ["/scripts/healthcheck.sh"]
+            initialDelaySeconds: 3600
+            periodSeconds: 600
+            timeoutSeconds: 30
+            failureThreshold: 3
           resources:
             limits:
               cpu: "0.02"
