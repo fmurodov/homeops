@@ -38,6 +38,10 @@ spec:
               drop: [ALL]
             seccompProfile:
               type: RuntimeDefault
+          env:
+            # 2.1 refuses symlinks (k8s Secret files are); upstream's opt-out for k8s.
+            - name: MOSQUITTO_UNSAFE_ALLOW_SYMLINKS
+              value: "1"
           ports:
             - containerPort: 1883
             - containerPort: 8883
