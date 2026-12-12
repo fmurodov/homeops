@@ -5,7 +5,22 @@ kind: Kustomization
 namespace: security
 resources:
   - ../../../../base/security/pocket-id
+  # SQLite volume from before Postgres; delete after the move has settled.
   - ./pvc.yaml
   - ./pocket-id-secret.sops.yaml
   - ./pocket-id-r2-secret.sops.yaml
+  - ./pocket-id-pg-app.sops.yaml
   - ./httproute-internal.yaml
+patches:
+  - target:
+      kind: Cluster
+      name: pocket-id-pg
+    patch: |
+      - op: add
+        path: /spec/bootstrap
+        value:
+          initdb:
+            database: pocketid
+            owner: pocketid
+            secret:
+              name: pocket-id-pg-app

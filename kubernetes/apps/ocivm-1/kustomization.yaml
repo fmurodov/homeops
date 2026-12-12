@@ -6,6 +6,7 @@ resources:
   - ./kube-system
   - ./network
   - ./cert-manager/ks.yaml
+  - ./database
   - ./observability
   - ./guest
   - ./boinc

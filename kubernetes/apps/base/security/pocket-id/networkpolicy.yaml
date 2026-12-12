@@ -21,15 +21,29 @@ spec:
         - ports:
             - port: "1411"
               protocol: TCP
+    # HA replicas reach each other.
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: observability
-            app.kubernetes.io/name: victoria-metrics-single
+            app.kubernetes.io/name: pocket-id
       toPorts:
         - ports:
-            - port: "9090"
-              protocol: TCP
+            - port: "1414"
+              protocol: UDP
   egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: pocket-id
+      toPorts:
+        - ports:
+            - port: "1414"
+              protocol: UDP
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pocket-id-pg
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-system
