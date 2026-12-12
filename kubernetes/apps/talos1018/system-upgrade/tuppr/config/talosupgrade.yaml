@@ -6,7 +6,7 @@ metadata:
 spec:
   talos:
     # renovate: datasource=github-releases depName=siderolabs/talos
-    version: v1.14.7
+    version: v1.14.8
   policy:
     debug: false
     # tuppr drains and waits for detach before reboot. Since 0.5.13 it retries
