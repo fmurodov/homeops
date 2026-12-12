@@ -123,7 +123,7 @@ spec:
                   echo "Upload completed successfully at $(date)"
                   echo "Files synced: $FILE_COUNT to docs-export/"
                   echo "Backup job completed successfully"
-                  wget -q -T 10 -O /dev/null "$HC_PING_URL"
+                  wget -q -T 10 -O /dev/null "$HC_PING_URL" || echo "ping failed"
               volumeMounts:
                 - name: export
                   mountPath: /export
