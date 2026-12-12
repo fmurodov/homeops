@@ -15,7 +15,7 @@ data:
   PORT: "3000"
   BINDING: "::"
   APP_DOMAIN: "sure.${CLUSTER_DOMAIN}"
-  DB_HOST: sure-postgres
+  DB_HOST: sure-pg-rw
   DB_PORT: "5432"
   POSTGRES_USER: sure
   POSTGRES_DB: sure_production

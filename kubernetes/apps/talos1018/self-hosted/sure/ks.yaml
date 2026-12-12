@@ -7,6 +7,7 @@ metadata:
   namespace: flux-system
 spec:
   dependsOn:
+    - name: cloudnative-pg-config
     - name: longhorn-config
       namespace: flux-system
   decryption:
@@ -15,7 +16,8 @@ spec:
       name: sops-age
   interval: 1h
   retryInterval: 1m
-  timeout: 5m
+  # The first start imports the old database.
+  timeout: 15m
   sourceRef:
     kind: GitRepository
     name: flux-system

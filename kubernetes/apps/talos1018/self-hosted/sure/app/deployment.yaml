@@ -49,8 +49,8 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: sure-secret
-                  key: POSTGRES_PASSWORD
+                  name: sure-pg-app
+                  key: password
             - name: OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:

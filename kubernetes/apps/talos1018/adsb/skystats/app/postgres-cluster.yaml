@@ -1,0 +1,93 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: skystats-pg
+spec:
+  instances: 1
+  # A single instance has no standby to fail over to, so a PDB would only block node drains.
+  enablePDB: false
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: 19
+  storage:
+    size: 5Gi
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job.longhorn.io/daily-backup: enabled
+      recurring-job.longhorn.io/weekly-trim: enabled
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "9187"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: skystats-pg
+  bootstrap:
+    initdb:
+      database: skystats_db
+      owner: skystats
+      # One-off copy from the old Deployment; ignored once the cluster exists.
+      import:
+        type: microservice
+        databases: [skystats_db]
+        source:
+          externalCluster: skystats-db
+  externalClusters:
+    - name: skystats-db
+      connectionParameters:
+        host: skystats-db
+        user: skystats
+        dbname: skystats_db
+      password:
+        name: skystats-secret
+        key: DB_PASSWORD
+---
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: skystats-pg
+spec:
+  retentionPolicy: 14d
+  configuration:
+    destinationPath: s3://talos1018-longhorn/cnpg/
+    endpointURL: https://s3.eu-central-003.backblazeb2.com
+    s3Credentials:
+      accessKeyId:
+        name: skystats-pg-s3
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: skystats-pg-s3
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      compression: zstd
+    data:
+      compression: zstd
+---
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/postgresql.cnpg.io/scheduledbackup_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: skystats-pg
+spec:
+  # sec min hour: after the 00:00 Longhorn backups
+  schedule: "0 30 1 * * *"
+  immediate: true
+  backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+  cluster:
+    name: skystats-pg

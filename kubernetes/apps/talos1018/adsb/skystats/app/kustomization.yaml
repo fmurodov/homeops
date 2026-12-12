@@ -8,6 +8,8 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - db-deployment.yaml
+  - postgres-cluster.yaml
+  - postgres-s3-secret.sops.yaml
   - service.yaml
   - db-service.yaml
   - httproute.yaml
