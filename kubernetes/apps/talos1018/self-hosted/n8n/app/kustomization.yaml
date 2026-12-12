@@ -6,6 +6,7 @@ namespace: self-hosted
 resources:
   - ./pvc.yaml
   - ./n8n-secret.sops.yaml
+  - ./n8n-runners-secret.sops.yaml
   - ./deployment.yaml
   - ./service.yaml
   - ./networkpolicy.yaml

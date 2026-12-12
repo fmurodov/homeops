@@ -55,8 +55,13 @@ spec:
               value: "https://n8n-webhook.${DOMAIN}/"
             - name: N8N_PROXY_HOPS
               value: "1"
-            - name: N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS
-              value: "false"
+            - name: N8N_RUNNERS_MODE
+              value: external
+            - name: N8N_RUNNERS_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: n8n-runners-secret
+                  key: N8N_RUNNERS_AUTH_TOKEN
             - name: N8N_PROTOCOL
               value: https
             - name: N8N_PORT
@@ -99,7 +104,7 @@ spec:
             timeoutSeconds: 5
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /healthz/readiness
               port: http
             periodSeconds: 10
             timeoutSeconds: 3
@@ -112,6 +117,34 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /home/node/.n8n
+        # Version must match n8n.
+        - name: runners
+          image: docker.io/n8nio/runners:3.6.2@sha256:a0c4fe39928da81c825a90d34efba1973e6d0f1a886014f023e60992a267f81c
+          env:
+            - name: N8N_RUNNERS_TASK_BROKER_URI
+              value: http://127.0.0.1:5679
+            - name: N8N_RUNNERS_AUTO_SHUTDOWN_TIMEOUT
+              value: "15"
+            - name: GENERIC_TIMEZONE
+              value: "${TIMEZONE}"
+            - name: N8N_RUNNERS_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: n8n-runners-secret
+                  key: N8N_RUNNERS_AUTH_TOKEN
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
       volumes:
         - name: data
           persistentVolumeClaim:

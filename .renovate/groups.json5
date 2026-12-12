@@ -96,5 +96,16 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
     },
+    {
+      description: "n8n Group",
+      // The runners sidecar must match n8n's version.
+      groupName: "n8n",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/n8n-io/n8n", "docker.io/n8nio/runners"],
+      automerge: false,
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
   ],
 }
