@@ -31,7 +31,7 @@ The broker is in Cilium's `internal-pool` (`service.kubernetes.io/topology: inte
 
 ## Credentials
 
-Users: `homeassistant`, `ithohru` (the ventilation add-on), `itho-wpu`
+Users: `homeassistant`, `itho-hru` (the ventilation add-on), `itho-wpu`
 (the heat pump add-on), `itho-autotemp` (the Autotemp add-on), `esphome`,
 `exporter` (metrics sidecar) and `admin` (debugging). Plain passwords are in
 `app/mosquitto-clients-secret.sops.yaml`; only `exporter` is read from it.
