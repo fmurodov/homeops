@@ -74,6 +74,8 @@
       matchPackageNames: [
         "LomotHo/minecraft-bedrock",
         "itzg/minecraft-bedrock-server",
+        // self-updates at start, so a held update restart-loops
+        "docker.io/globalping/globalping-probe",
       ],
       automerge: true,
       automergeType: "pr",
