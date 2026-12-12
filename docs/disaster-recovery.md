@@ -32,7 +32,17 @@ production volumes.
 
 Backups run every night at 00:00 UTC (Longhorn, PVCs labelled
 `recurring-job.longhorn.io/daily-backup`, or `daily-backup-ha` for Home Assistant;
-10 kept each) and 02:30 UTC (etcd).
+10 kept each) and 02:30 UTC (etcd). healthchecks.io alerts when the etcd backup or the
+Paperless export misses a night, even with the cluster down.
+
+Other copies, if Longhorn's are not enough:
+
+- Paperless: `document_exporter` output in Google Drive (`gdrive:docs-export`), nightly 02:00 UTC
+  ([paperless README](../kubernetes/apps/talos1018/self-hosted/paperless/app/README.md)).
+- Home Assistant: its own backups in B2, the ones the [test copy](#home-assistant-test-copy) restores.
+  `configuration.yaml` is in git (`home-assistant/app/configuration.yaml`), not on the volume.
+- Wishlist and Pocket ID: Litestream in R2, see [failover.md](failover.md).
+- ESPHome: configs in GitHub `fmurodov/esphome-config`, `secrets.yaml` here in SOPS.
 
 ## 1. Restore a volume in the cluster
 
@@ -69,8 +79,14 @@ Assistant can't switch lights or send notifications. The manifests are in
    kubectl -n longhorn-system get volumes.longhorn.io <restored-vol> -o jsonpath='{.status.restoreRequired}'
    ```
 
-5. Boot the apps: `kubectl apply -f docs/dr-drill/20-apps.yaml`, then check
-   they answer:
+5. Boot the apps with Home Assistant's `configuration.yaml` from git (the one on the
+   volume is stale), then check they answer:
+
+   ```bash
+   kubectl -n dr-drill create configmap ha-configuration \
+     --from-file=kubernetes/apps/talos1018/home-automation/home-assistant/app/configuration.yaml
+   kubectl apply -f docs/dr-drill/20-apps.yaml
+   ```
 
    ```bash
    # Home Assistant: 401 means it is up (it logs at warn, so there's no "initialized" line)
@@ -204,6 +220,8 @@ On Linux, `sudo mount -o loop,ro pvc-*.img /mnt` after the `e2fsck` works too.
 ### Boot Home Assistant from the files
 
 ```bash
+# configuration.yaml comes from git; the one in the backup is stale
+cp kubernetes/apps/talos1018/home-automation/home-assistant/app/configuration.yaml ~/dr/ha/files/
 docker run --rm -d --name ha-dr --network none -v ~/dr/ha/files:/config \
   ghcr.io/home-assistant/home-assistant:<same tag as the deployment>
 docker exec ha-dr python3 -c "import urllib.request as u;u.urlopen('http://localhost:8123/api/')"  # HTTP Error 401 = up
@@ -298,7 +316,7 @@ with their standby data in R2 ([failover.md](failover.md)), dashboards and confi
 What a rebuild loses: metrics and logs history, Grafana's local state, BOINC progress, and the
 RIPE Atlas probe key (on its PVC; a new key means re-registering the probe).
 
-The whole boot volume (Talos, etcd, every local-path PVC) has an OCI backup every Sunday 03:00,
+The whole boot volume (Talos, etcd, every local-path PVC) has an OCI backup every Sunday 03:00 (Amsterdam time),
 kept 4 weeks (fmurodov-tf `oci_core_volume_backup_policy.weekly`).
 
 - **Bad config, VM fine:** fix in git. If Talos itself won't come back, restore the boot volume
@@ -322,6 +340,9 @@ If an app running on ocivm-1 is active at the time, fail it back first ([failove
 | 2026-11-20 | `self-hosted/paperless-data-rwo` | no cluster | 7.2 GB downloaded | 481 s + 21 s extract | not booted | `e2fsck` clean; `db.sqlite3` integrity ok, 1,403 documents |
 | 2026-11-22 | `self-hosted/paperless-data-rwo` | no cluster | 3,326 unique blocks | 431 s + 30 s extract | Docker, internal network: API up 16 s after start; sanity checker 11 s | ok: 1,403 documents, 0 errors, 0 warnings |
 | 2026-11-22 | etcd snapshot | B2 read-only key | 165 MB | 21 s download, 1 s `age -d` | `etcdutl snapshot status` < 1 s | ok: 5,725 keys, revision 345720484; bucket holds 13 daily snapshots (11-10 to 11-22), so retention works |
+| 2026-12-06 | `self-hosted/netbox-postgres-data` | cluster (`dr-drill`) | - | ~40 s | Postgres 19 crash recovery clean | ok: row counts match live |
+| 2026-12-06 | Home Assistant own backup | `scripts/ha-test.sh up` | - | - | test copy booted | ok: restored the 04:34 backup |
+| 2026-12-06 | Wishlist, Pocket ID (Litestream) | R2, throwaway pod with emptyDir | - | - | compared with live | ok: both clusters' paths match live (Pocket ID's ocivm-1 path empty, never failed over) |
 
 On 2026-11-20 both cluster restores and both Mac restores ran at the same time
 and shared the uplink, so one restore on its own is faster. A first boot
