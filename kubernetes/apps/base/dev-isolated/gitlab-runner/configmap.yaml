@@ -53,7 +53,7 @@ data:
     echo "rendered $found runner block(s)"
 
   # `concurrent` is the ceiling across all runners, not per runner: at the
-  # limits below, 2 jobs can already claim 4 CPU and 8Gi.
+  # limits below, 2 jobs claim 5Gi, within ocivm-1's 6Gi quota.
   config.head.toml: |
     concurrent = 2
     check_interval = 10
@@ -102,20 +102,20 @@ data:
         pod_termination_grace_period_seconds = 5
         cleanup_grace_period_seconds = 5
 
-        # Scratch space lands on the node's /var, shared with containerd and
-        # Longhorn, so it is capped rather than left to fill the disk.
-        # tofu and Renovate are network-bound; two pods per slot must fit.
+        # Other writes land on the node's /var, shared with containerd and
+        # Longhorn, so they are capped. tofu and Renovate are network-bound;
+        # two pods per slot must fit.
         cpu_request = "25m"
         cpu_limit = "500m"
         memory_request = "64Mi"
-        memory_limit = "1Gi"
+        memory_limit = "2Gi"
         ephemeral_storage_request = "256Mi"
         ephemeral_storage_limit = "2Gi"
 
         helper_cpu_request = "25m"
         helper_cpu_limit = "250m"
         helper_memory_request = "32Mi"
-        helper_memory_limit = "256Mi"
+        helper_memory_limit = "512Mi"
         helper_ephemeral_storage_request = "256Mi"
         helper_ephemeral_storage_limit = "1Gi"
 
@@ -125,6 +125,20 @@ data:
         service_memory_limit = "512Mi"
         service_ephemeral_storage_request = "256Mi"
         service_ephemeral_storage_limit = "1Gi"
+
+        # Clones, Renovate's work dir and tofu providers go to RAM: their
+        # ~200 MB write bursts on ocivm-1's single disk stalled etcd (tmpfs
+        # pages count toward the writing container's memory limit).
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "repo"
+          mount_path = "/builds"
+          medium = "Memory"
+          size_limit = "1Gi"
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "tmp"
+          mount_path = "/tmp"
+          medium = "Memory"
+          size_limit = "512Mi"
 
         [runners.kubernetes.node_selector]
           "kubernetes.io/arch" = "__ARCH__"
