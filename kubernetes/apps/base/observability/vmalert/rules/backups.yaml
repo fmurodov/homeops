@@ -2,7 +2,7 @@
 groups:
   - name: backups
     rules:
-      # Wishlist and Pocket ID stream their SQLite DB to R2. Litestream keeps
+      # Wishlist streams its SQLite DB to R2. Litestream keeps
       # running when uploads fail, so watch its upload counter: it takes a
       # snapshot every 24h, so a day without a PUT means replication stopped.
       # Only the active cluster runs the pod, so the standby can't fire.
