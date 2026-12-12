@@ -111,6 +111,7 @@ spec:
         - name: config
           configMap:
             name: mosquitto-config
+            defaultMode: 0440
         - name: auth
           secret:
             secretName: mosquitto-auth
