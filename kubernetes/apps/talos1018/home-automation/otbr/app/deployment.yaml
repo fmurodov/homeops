@@ -74,6 +74,9 @@ spec:
                 - -c
                 - |
                   for i in 1 2 3; do
+                    # The leader can't ping its own ALOC
+                    ot-ctl state | grep -q leader &&
+                      ot-ctl neighbor list | grep -q 0x && exit 0
                     A=$(ot-ctl ipaddr rloc | head -1 | tr -d '\r' | sed 's/:[^:]*$/:fc00/')
                     case "$A" in *:fc00)
                       ot-ctl neighbor list | grep -q 0x &&
@@ -185,6 +188,9 @@ spec:
                 - -c
                 - |
                   for i in 1 2 3; do
+                    # The leader can't ping its own ALOC
+                    ot-ctl state | grep -q leader &&
+                      ot-ctl neighbor list | grep -q 0x && exit 0
                     A=$(ot-ctl ipaddr rloc | head -1 | tr -d '\r' | sed 's/:[^:]*$/:fc00/')
                     case "$A" in *:fc00)
                       ot-ctl neighbor list | grep -q 0x &&
