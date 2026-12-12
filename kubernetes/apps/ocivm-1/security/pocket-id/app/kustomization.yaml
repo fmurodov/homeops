@@ -1,15 +1,15 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
-# Cold standby for talos1018 (#167). Restores from talos1018's copy in R2
-# when its PVC has no DB.
+# Standby for talos1018 (#167): pocket-id-pg replays talos1018's WAL from R2,
+# the app stays at 0 replicas until a failover.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: security
 resources:
   - ../../../../base/security/pocket-id
-  - ./pvc.yaml
   - ./pocket-id-secret.sops.yaml
   - ./pocket-id-r2-secret.sops.yaml
+  - ./pocket-id-pg-app.sops.yaml
 patches:
   - target:
       kind: Deployment
@@ -19,9 +19,28 @@ patches:
         path: /spec/replicas
         value: 0
   - target:
+      kind: Cluster
+      name: pocket-id-pg
+    patch: |
+      - op: replace
+        path: /spec/instances
+        value: 1
+      - op: add
+        path: /spec/enablePDB
+        value: false
+      - op: add
+        path: /spec/bootstrap
+        value:
+          recovery:
+            source: pocket-id-pg-talos1018
+            database: pocketid
+            owner: pocketid
+            secret:
+              name: pocket-id-pg-app
+  - target:
       kind: CiliumNetworkPolicy
       name: pocket-id
     patch: |
       - op: replace
-        path: /spec/egress/1/toCIDRSet/1/except/3
+        path: /spec/egress/3/toCIDRSet/1/except/3
         value: "${OCI_IPV6_PREFIX}::/64"

@@ -1,0 +1,62 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: pocket-id-pg-talos1018
+spec:
+  retentionPolicy: 14d
+  configuration:
+    destinationPath: s3://homeops-ha/pocket-id/talos1018/pg
+    # endpointURL comes from AWS_ENDPOINT_URL below, so the account ID stays in SOPS.
+    s3Credentials:
+      accessKeyId:
+        name: pocket-id-r2-secret
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: pocket-id-r2-secret
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      compression: zstd
+    data:
+      compression: zstd
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_ENDPOINT_URL
+        valueFrom:
+          secretKeyRef:
+            name: pocket-id-r2-secret
+            key: R2_ENDPOINT
+      - name: AWS_DEFAULT_REGION
+        value: auto
+---
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: pocket-id-pg-ocivm-1
+spec:
+  retentionPolicy: 14d
+  configuration:
+    destinationPath: s3://homeops-ha/pocket-id/ocivm-1/pg
+    # endpointURL comes from AWS_ENDPOINT_URL below, so the account ID stays in SOPS.
+    s3Credentials:
+      accessKeyId:
+        name: pocket-id-r2-secret
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: pocket-id-r2-secret
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      compression: zstd
+    data:
+      compression: zstd
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_ENDPOINT_URL
+        valueFrom:
+          secretKeyRef:
+            name: pocket-id-r2-secret
+            key: R2_ENDPOINT
+      - name: AWS_DEFAULT_REGION
+        value: auto

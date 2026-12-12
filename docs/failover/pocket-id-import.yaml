@@ -1,0 +1,55 @@
+---
+# One-off pod to load a `pocket-id export` zip into pocket-id-pg:
+#   kubectl apply -f docs/failover/pocket-id-import.yaml
+#   kubectl -n security attach -i pocket-id-import < export.zip
+#   kubectl -n security logs pocket-id-import; kubectl -n security delete pod pocket-id-import
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pocket-id-import
+  namespace: security
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: import
+      image: ghcr.io/pocket-id/pocket-id:v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
+      command: [/app/pocket-id, import, -p, "-", -y]
+      # The distroless image has no shell: the zip arrives on stdin via kubectl attach.
+      stdin: true
+      stdinOnce: true
+      env:
+        - name: DB_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: pocket-id-pg-app
+              key: uri
+        - name: FILE_BACKEND
+          value: database
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: pocket-id-secret
+              key: ENCRYPTION_KEY
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: data
+          mountPath: /app/data
+  volumes:
+    - name: tmp
+      emptyDir: {}
+    - name: data
+      emptyDir: {}

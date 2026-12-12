@@ -1,5 +1,7 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+# HA mode as in upstream's Helm chart: replicas share Postgres and reach each
+# other on UDP 1414; uploads live in the database.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -9,10 +11,7 @@ metadata:
   annotations:
     reloader.stakater.com/auto: "true"
 spec:
-  replicas: 1
-  # RWO volume: a surge pod could never attach it.
-  strategy:
-    type: Recreate
+  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/name: pocket-id
@@ -20,115 +19,16 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: pocket-id
-      annotations:
-        # litestream metrics (R2 replication)
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "9090"
     spec:
       automountServiceAccountToken: false
       # Otherwise the "pocket-id" Service injects POCKET_ID_* variables.
       enableServiceLinks: false
-      # Restore from the other cluster's copy in R2 when there is no local DB
-      # (ocivm-1's emptyDir, or home after failback), then copy to this
-      # cluster's own path (#167).
-      initContainers:
-        - name: restore-uploads
-          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
-          command:
-            - /bin/sh
-            - -c
-            - "[ -e /data/pocket-id.db ] || rclone copy r2:homeops-ha/pocket-id/${HA_PEER}/uploads /data/uploads"
-          env: &rclone-env
-            - name: RCLONE_CONFIG_R2_TYPE
-              value: s3
-            - name: RCLONE_CONFIG_R2_PROVIDER
-              value: Cloudflare
-            - name: RCLONE_CONFIG_R2_ENV_AUTH
-              value: "true"
-            - name: RCLONE_CONFIG_R2_ENDPOINT
-              valueFrom:
-                secretKeyRef:
-                  name: pocket-id-r2-secret
-                  key: R2_ENDPOINT
-            - name: RCLONE_CACHE_DIR
-              value: /tmp
-          envFrom: &r2-secret
-            - secretRef:
-                name: pocket-id-r2-secret
-          securityContext: &sidecar-security
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            runAsNonRoot: true
-            runAsUser: 1000
-            runAsGroup: 1000
-            capabilities:
-              drop: [ALL]
-            seccompProfile:
-              type: RuntimeDefault
-          volumeMounts:
-            - name: data
-              mountPath: /data
-            - name: tmp
-              mountPath: /tmp
-        - name: restore-db
-          image: litestream/litestream:0.5.20@sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
-          args: [restore, -config, /etc/litestream.yml, -if-db-not-exists, /data/pocket-id.db]
-          envFrom: *r2-secret
-          securityContext: *sidecar-security
-          volumeMounts:
-            - name: data
-              mountPath: /data
-            - name: litestream
-              mountPath: /etc/litestream.yml
-              subPath: restore.yml
-              readOnly: true
-        - name: litestream
-          image: litestream/litestream:0.5.20@sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
-          restartPolicy: Always
-          args: [replicate, -config, /etc/litestream.yml]
-          envFrom: *r2-secret
-          securityContext: *sidecar-security
-          resources:
-            requests:
-              cpu: 5m
-              memory: 32Mi
-            limits:
-              memory: 128Mi
-          volumeMounts:
-            - name: data
-              mountPath: /data
-            - name: litestream
-              mountPath: /etc/litestream.yml
-              subPath: litestream.yml
-              readOnly: true
-        - name: uploads-sync
-          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
-          restartPolicy: Always
-          command:
-            - /bin/sh
-            - -c
-            - while true; do rclone sync /uploads r2:homeops-ha/pocket-id/${HA_SELF}/uploads --s3-no-check-bucket; sleep 600; done
-          # Last sync on stop, so a failover needs no manual flush.
-          lifecycle:
-            preStop:
-              exec:
-                command: [rclone, sync, /uploads, "r2:homeops-ha/pocket-id/${HA_SELF}/uploads", --s3-no-check-bucket]
-          env: *rclone-env
-          envFrom: *r2-secret
-          securityContext: *sidecar-security
-          resources:
-            requests:
-              cpu: 5m
-              memory: 32Mi
-            limits:
-              memory: 128Mi
-          volumeMounts:
-            - name: data
-              mountPath: /uploads
-              subPath: uploads
-              readOnly: true
-            - name: tmp
-              mountPath: /tmp
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: pocket-id
           image: ghcr.io/pocket-id/pocket-id:v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
@@ -136,17 +36,29 @@ spec:
             - name: http
               containerPort: 1411
               protocol: TCP
+            - name: cluster
+              containerPort: 1414
+              protocol: UDP
           env:
             - name: DB_CONNECTION_STRING
-              value: "file:/app/data?_journal_mode=WAL&_busy_timeout=2500&_txlock=immediate"
+              valueFrom:
+                secretKeyRef:
+                  name: pocket-id-pg-app
+                  key: uri
+            - name: HA_ENABLED
+              value: "true"
+            - name: CLUSTER_ADDRESS
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: FILE_BACKEND
+              value: database
             - name: APP_URL
               value: "https://pid.${DOMAIN}"
             - name: TRUST_PROXY
               value: "true"
             - name: TZ
               value: "${TIMEZONE}"
-            - name: UPLOAD_PATH
-              value: /app/data/uploads
             - name: SMTP_ENABLED
               value: "true"
             - name: SMTP_HOST
@@ -180,46 +92,56 @@ spec:
                 secretKeyRef:
                   name: pocket-id-secret
                   key: SMTP_PASSWORD
-          startupProbe:
-            tcpSocket:
-              port: http
-            periodSeconds: 5
-            failureThreshold: 30
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /livez
               port: http
-            periodSeconds: 10
-            failureThreshold: 3
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: http
-            periodSeconds: 10
-            failureThreshold: 3
+            periodSeconds: 2
           resources:
             requests:
               cpu: 10m
               memory: 250M
             limits:
               memory: 400M
-          # v3 is distroless as 65532; keep the v2 owner of /app/data, shared with litestream.
-          securityContext: *sidecar-security
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
           volumeMounts:
             - name: data
               mountPath: /app/data
-            # GeoLite DB and the one-off v2 upgrade tool.
             - name: cache
               mountPath: /app/cache
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: pocket-id-data
-        - name: litestream
-          configMap:
-            name: pocket-id-litestream
-        - name: tmp
           emptyDir: {}
         - name: cache
           emptyDir:
             sizeLimit: 1Gi
+        - name: tmp
+          emptyDir: {}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: pocket-id
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pocket-id
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id

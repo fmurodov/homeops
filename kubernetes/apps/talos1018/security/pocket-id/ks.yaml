@@ -11,6 +11,7 @@ spec:
     secretRef:
       name: sops-age
   dependsOn:
+    - name: cloudnative-pg-config
     - name: longhorn-config
       namespace: flux-system
   interval: 1h
@@ -26,6 +27,8 @@ spec:
     substitute:
       HA_SELF: talos1018
       HA_PEER: ocivm-1
+      # Side that runs the primary; change on both clusters to fail over.
+      PG_PRIMARY: talos1018
     substituteFrom:
       - kind: Secret
         name: cluster-secrets

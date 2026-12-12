@@ -41,7 +41,9 @@ Other copies, if Longhorn's are not enough:
   ([paperless README](../kubernetes/apps/talos1018/self-hosted/paperless/app/README.md)).
 - Home Assistant: its own backups in B2, the ones the [test copy](#home-assistant-test-copy) restores.
   `configuration.yaml` is in git (`home-assistant/app/configuration.yaml`), not on the volume.
-- Wishlist and Pocket ID: Litestream in R2, see [failover.md](failover.md).
+- Wishlist: Litestream in R2, see [failover.md](failover.md).
+- Pocket ID: CloudNativePG WAL and base backups in R2 (`homeops-ha/pocket-id/<cluster>/pg`), replayed
+  live by the standby on ocivm-1, see [failover.md](failover.md).
 - Postgres (netbox, sure, skystats): CloudNativePG archives WAL and takes a nightly base backup
   to B2 `talos1018-longhorn/cnpg/<cluster>` (14 days). Restore to any point in time as a new
   cluster, then point the app at it:

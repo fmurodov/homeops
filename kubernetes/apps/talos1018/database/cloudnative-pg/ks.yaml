@@ -15,7 +15,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/database/cloudnative-pg/app
+  path: ./kubernetes/apps/base/database/cloudnative-pg/app
   prune: true
   wait: true
 ---
@@ -33,6 +33,6 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/database/cloudnative-pg/config
+  path: ./kubernetes/apps/base/database/cloudnative-pg/config
   prune: true
   wait: true
