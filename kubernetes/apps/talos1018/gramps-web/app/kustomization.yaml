@@ -7,6 +7,8 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - gramps-web-secret.sops.yaml
+  - gramps-web-git-secret.sops.yaml
+  - configmap.yaml
   - deployment.yaml
   - service.yaml
   - httproute.yaml

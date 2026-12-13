@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gramps-web-import
+data:
+  known_hosts: |
+    github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+  import.sh: |
+    #!/bin/sh
+    # Read-only mirror: rebuild the tree when the export in family-dump changed.
+    set -eu
+    ged=/src/myheritage/murodov.ged
+    stamp=/root/.gramps/grampsdb/.imported
+    new=$(sha256sum "$ged" | cut -d' ' -f1)
+    if [ "$(cat "$stamp" 2>/dev/null)" = "$new" ]; then
+      echo "export unchanged"; exit 0
+    fi
+    gramps -y -r "$GRAMPSWEB_TREE" || true
+    gramps -y -C "$GRAMPSWEB_TREE" -i "$ged"
+    python3 -m gramps_webapi --config /app/config/config.cfg search index-full
+    echo "$new" > "$stamp"

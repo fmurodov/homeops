@@ -22,6 +22,37 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      initContainers:
+        - name: clone
+          image: alpine/git:2.56.1@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec
+          args: [clone, --depth=1, git@github.com:fmurodov/family-dump.git, /src]
+          env:
+            - name: GIT_SSH_COMMAND
+              value: ssh -i /ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/import/known_hosts
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - { name: src, mountPath: /src }
+            - { name: import, mountPath: /import }
+            - { name: git-ssh, mountPath: /ssh }
+          resources:
+            limits:
+              memory: 128Mi
+        - name: import
+          image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
+          command: [/bin/sh, /import/import.sh]
+          env:
+            - name: GRAMPSWEB_TREE
+              value: Gramps Web
+          volumeMounts:
+            - { name: src, mountPath: /src }
+            - { name: import, mountPath: /import }
+            - { name: data, mountPath: /app/indexdir, subPath: indexdir }
+            - { name: data, mountPath: /root/.gramps/grampsdb, subPath: grampsdb }
+          resources:
+            limits:
+              memory: 1Gi
       containers:
         - name: gramps-web
           image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
@@ -120,3 +151,12 @@ spec:
             claimName: gramps-web-data
         - name: cache
           emptyDir: {}
+        - name: src
+          emptyDir: {}
+        - name: import
+          configMap:
+            name: gramps-web-import
+        - name: git-ssh
+          secret:
+            secretName: gramps-web-git-secret
+            defaultMode: 0400
