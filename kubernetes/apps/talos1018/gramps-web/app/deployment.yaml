@@ -59,6 +59,8 @@ spec:
       containers:
         - name: gramps-web
           image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
+          # Default binds 0.0.0.0 only; the pod is IPv6-only.
+          args: [gunicorn, -w, "2", -b, "[::]:5000", gramps_webapi.wsgi:app, --timeout, "120", --limit-request-line, "8190"]
           ports:
             - name: http
               containerPort: 5000
