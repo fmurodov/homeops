@@ -13,24 +13,17 @@ data:
     set -eu
     ged=/src/myheritage/murodov.ged
     db=${GRAMPS_DATABASE_PATH:-/root/.gramps/grampsdb}
-    stamp=$db/.imported-v3
+    stamp=$db/.imported-v4
     new=$(sha256sum "$ged" | cut -d' ' -f1)
     if [ "$(cat "$stamp" 2>/dev/null)" = "$new" ]; then
       echo "export unchanged"; exit 0
     fi
     # The gramps CLI defaults to another path than the web app.
     gramps --config=database.path:"$db" -y -r "$GRAMPSWEB_TREE" || true
+    rm -rf "$db/family"
     gramps --config=database.path:"$db" -y -C "$GRAMPSWEB_TREE" -i "$ged"
-    # Home person = first person in the export (the tree owner).
-    home=$(grep -m1 -oE '^0 @I[0-9]+@ INDI' "$ged" | tr -d '@' | cut -d' ' -f2)
-    python3 - "$db" "$GRAMPSWEB_TREE" "$home" <<'PY' || echo "home person not set"
-    import sys
-    from gramps.gen.config import config
-    config.set("database.path", sys.argv[1])
-    from gramps.gen.db.utils import open_database
-    db = open_database(sys.argv[2], force_unlock=True)
-    db.set_default_person_handle(db.get_person_from_gramps_id(sys.argv[3]).handle)
-    db.close()
-    PY
+    # Fixed tree dir: the browser keeps the home person per tree id.
+    new_dir=$(dirname "$(grep -lx "$GRAMPSWEB_TREE" "$db"/*/name.txt | head -n1)")
+    mv "$new_dir" "$db/family"
     python3 -m gramps_webapi --config /app/config/config.cfg search index-full
     echo "$new" > "$stamp"
