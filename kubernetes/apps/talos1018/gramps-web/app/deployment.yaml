@@ -41,13 +41,16 @@ spec:
               memory: 128Mi
         - name: import
           image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
-          command: [/bin/sh, /import/import.sh]
+          # args, not command: the image entrypoint sets up the secret key and user DB.
+          args: [/bin/sh, /import/import.sh]
           env:
             - name: GRAMPSWEB_TREE
               value: Gramps Web
           volumeMounts:
             - { name: src, mountPath: /src }
             - { name: import, mountPath: /import }
+            - { name: data, mountPath: /app/users, subPath: users }
+            - { name: data, mountPath: /app/secret, subPath: secret }
             - { name: data, mountPath: /app/indexdir, subPath: indexdir }
             - { name: data, mountPath: /root/.gramps/grampsdb, subPath: grampsdb }
           resources:
@@ -126,7 +129,7 @@ spec:
           readinessProbe: *probe
         - name: celery
           image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
-          command: [celery, -A, gramps_webapi.celery, worker, --loglevel=INFO, --concurrency=1]
+          args: [celery, -A, gramps_webapi.celery, worker, --loglevel=INFO, --concurrency=1]
           env: *env
           volumeMounts: *mounts
           resources:
