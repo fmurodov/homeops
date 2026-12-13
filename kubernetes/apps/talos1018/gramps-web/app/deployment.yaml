@@ -94,6 +94,8 @@ spec:
               value: "true"
             - name: GRAMPSWEB_OIDC_GROUP_OWNER
               value: admin
+            - name: GRAMPSWEB_OIDC_GROUP_GUEST
+              value: users
             - name: GRAMPSWEB_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
