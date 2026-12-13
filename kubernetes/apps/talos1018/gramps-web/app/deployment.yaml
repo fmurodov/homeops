@@ -84,6 +84,8 @@ spec:
               value: Pocket ID
             - name: GRAMPSWEB_OIDC_ISSUER
               value: https://pid.${DOMAIN}
+            - name: GRAMPSWEB_OIDC_SCOPES
+              value: openid email profile groups
             - name: GRAMPSWEB_OIDC_PKCE
               value: "true"
             - name: GRAMPSWEB_OIDC_AUTO_REDIRECT
@@ -119,13 +121,13 @@ spec:
               memory: 1Gi
           startupProbe:
             httpGet:
-              path: /api/
+              path: /
               port: http
             periodSeconds: 5
             failureThreshold: 60
           livenessProbe: &probe
             httpGet:
-              path: /api/
+              path: /
               port: http
             periodSeconds: 30
           readinessProbe: *probe
