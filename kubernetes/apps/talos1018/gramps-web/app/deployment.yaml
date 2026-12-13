@@ -28,60 +28,46 @@ spec:
           args: [clone, --depth=1, git@github.com:fmurodov/family-dump.git, /src]
           env:
             - name: GIT_SSH_COMMAND
-              value: ssh -i /ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/import/known_hosts
+              value: ssh -i /ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/known-hosts/known_hosts
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
           volumeMounts:
             - { name: src, mountPath: /src }
-            - { name: import, mountPath: /import }
+            - { name: known-hosts, mountPath: /known-hosts }
             - { name: git-ssh, mountPath: /ssh }
           resources:
             limits:
               memory: 128Mi
-        - name: import
-          image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
-          # args, not command: the image entrypoint sets up the secret key and user DB.
-          args: [/bin/sh, /import/import.sh]
-          env:
-            - name: GRAMPSWEB_TREE
-              value: Gramps Web
-          volumeMounts:
-            - { name: src, mountPath: /src }
-            - { name: import, mountPath: /import }
-            - { name: data, mountPath: /app/users, subPath: users }
-            - { name: data, mountPath: /app/secret, subPath: secret }
-            - { name: data, mountPath: /app/indexdir, subPath: indexdir }
-            - { name: data, mountPath: /root/.gramps/grampsdb, subPath: grampsdb }
-          resources:
-            limits:
-              memory: 1Gi
       containers:
         - name: gramps-web
           image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
-          # Default binds 0.0.0.0 only; the pod is IPv6-only.
-          args: [gunicorn, -w, "2", -b, "[::]:5000", gramps_webapi.wsgi:app, --timeout, "120", --limit-request-line, "8190"]
+          # Rebuild the read-only tree from the export on every start.
+          # args, not command: the image entrypoint sets up the secret key and user DB.
+          args:
+            - /bin/sh
+            - -ec
+            - |
+              db=/root/.gramps/grampsdb && mkdir -p $db
+              gramps --config=database.path:$db -y -C "$GRAMPSWEB_TREE" -i /src/myheritage/murodov.ged
+              # Fixed tree dir: browsers keep the home person per tree id.
+              mv $db/*/ $db/family
+              python3 -m gramps_webapi --config /app/config/config.cfg search index-full
+              # The default bind is IPv4 only.
+              exec gunicorn -w 2 -b [::]:5000 gramps_webapi.wsgi:app
           ports:
             - name: http
               containerPort: 5000
               protocol: TCP
-          env: &env
+          env:
             - name: TZ
               value: ${TIMEZONE}
             - name: GRAMPSWEB_TREE
               value: Gramps Web
             - name: GRAMPSWEB_BASE_URL
               value: https://gramps.${CLUSTER_DOMAIN}
-            - name: GRAMPSWEB_CELERY_CONFIG__broker_url
-              value: redis://localhost:6379/0
-            - name: GRAMPSWEB_CELERY_CONFIG__result_backend
-              value: redis://localhost:6379/0
-            - name: GRAMPSWEB_RATELIMIT_STORAGE_URI
-              value: redis://localhost:6379/1
             - name: GRAMPSWEB_OIDC_ENABLED
               value: "true"
-            - name: GRAMPSWEB_OIDC_NAME
-              value: Pocket ID
             - name: GRAMPSWEB_OIDC_ISSUER
               value: https://pid.${DOMAIN}
             - name: GRAMPSWEB_OIDC_SCOPES
@@ -106,15 +92,11 @@ spec:
                 secretKeyRef:
                   name: gramps-web-secret
                   key: GRAMPSWEB_OIDC_CLIENT_SECRET
-          volumeMounts: &mounts
+          volumeMounts:
+            # Only the accounts persist; the tree is rebuilt.
             - { name: data, mountPath: /app/users, subPath: users }
-            - { name: data, mountPath: /app/indexdir, subPath: indexdir }
             - { name: data, mountPath: /app/secret, subPath: secret }
-            - { name: data, mountPath: /app/media, subPath: media }
-            - { name: data, mountPath: /root/.gramps/grampsdb, subPath: grampsdb }
-            - { name: cache, mountPath: /app/cache, subPath: cache }
-            - { name: cache, mountPath: /app/thumbnail_cache, subPath: thumbnail_cache }
-            - { name: cache, mountPath: /tmp, subPath: tmp }
+            - { name: src, mountPath: /src }
           resources:
             requests:
               cpu: 10m
@@ -133,38 +115,15 @@ spec:
               port: http
             periodSeconds: 30
           readinessProbe: *probe
-        - name: celery
-          image: ghcr.io/gramps-project/grampsweb:26.12.0@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
-          args: [celery, -A, gramps_webapi.celery, worker, --loglevel=INFO, --concurrency=1]
-          env: *env
-          volumeMounts: *mounts
-          resources:
-            requests:
-              cpu: 5m
-              memory: 256Mi
-            limits:
-              memory: 1Gi
-        # Celery broker and rate-limit store only, nothing to keep.
-        - name: valkey
-          image: ghcr.io/valkey-io/valkey:9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
-          args: [--bind, "::1", 127.0.0.1, --save, ""]
-          resources:
-            requests:
-              cpu: 5m
-              memory: 16Mi
-            limits:
-              memory: 64Mi
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: gramps-web-data
-        - name: cache
-          emptyDir: {}
         - name: src
           emptyDir: {}
-        - name: import
+        - name: known-hosts
           configMap:
-            name: gramps-web-import
+            name: gramps-web-known-hosts
         - name: git-ssh
           secret:
             secretName: gramps-web-git-secret

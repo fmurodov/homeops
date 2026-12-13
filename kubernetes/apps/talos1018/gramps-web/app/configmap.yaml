@@ -3,27 +3,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: gramps-web-import
+  name: gramps-web-known-hosts
 data:
   known_hosts: |
     github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
-  import.sh: |
-    #!/bin/sh
-    # Read-only mirror: rebuild the tree when the export in family-dump changed.
-    set -eu
-    ged=/src/myheritage/murodov.ged
-    db=${GRAMPS_DATABASE_PATH:-/root/.gramps/grampsdb}
-    stamp=$db/.imported-v4
-    new=$(sha256sum "$ged" | cut -d' ' -f1)
-    if [ "$(cat "$stamp" 2>/dev/null)" = "$new" ]; then
-      echo "export unchanged"; exit 0
-    fi
-    # The gramps CLI defaults to another path than the web app.
-    gramps --config=database.path:"$db" -y -r "$GRAMPSWEB_TREE" || true
-    rm -rf "$db/family"
-    gramps --config=database.path:"$db" -y -C "$GRAMPSWEB_TREE" -i "$ged"
-    # Fixed tree dir: the browser keeps the home person per tree id.
-    new_dir=$(dirname "$(grep -lx "$GRAMPSWEB_TREE" "$db"/*/name.txt | head -n1)")
-    mv "$new_dir" "$db/family"
-    python3 -m gramps_webapi --config /app/config/config.cfg search index-full
-    echo "$new" > "$stamp"
