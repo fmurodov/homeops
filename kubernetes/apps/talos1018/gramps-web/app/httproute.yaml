@@ -1,0 +1,33 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gramps-web
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Apps
+    gethomepage.dev/icon: sh-gramps-web
+    gethomepage.dev/name: Gramps Web
+    gethomepage.dev/app: gramps-web
+    gethomepage.dev/description: Family tree
+spec:
+  parentRefs:
+    - name: internal-gateway
+      namespace: network
+      sectionName: https-internal
+  hostnames:
+    - "gramps.${CLUSTER_DOMAIN}"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: max-age=31536000
+      backendRefs:
+        - name: gramps-web
+          port: 5000
