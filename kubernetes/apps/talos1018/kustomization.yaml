@@ -53,6 +53,7 @@ resources:
   # Web Services and Apps
   - ./homepage/ks.yaml
   - ./homebox/ks.yaml
+  - ./gramps-web/ks.yaml
   - ./bricktracker/ks.yaml
 
   # Web IRC client
