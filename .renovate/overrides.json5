@@ -8,6 +8,12 @@
       addLabels: ["firmware"],
     },
     {
+      // A chart version or an annotated tag has no place for a digest
+      description: "Don't pin digests of Helm charts and regex matches",
+      matchManagers: ["flux", "custom.regex"],
+      pinDigests: false,
+    },
+    {
       description: "ithowifi tags are Version-x.y.z",
       matchDatasources: ["github-releases"],
       matchPackageNames: ["arjenhiemstra/ithowifi"],
