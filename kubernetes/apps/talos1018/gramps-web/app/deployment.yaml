@@ -48,7 +48,9 @@ spec:
             - /bin/sh
             - -ec
             - |
-              db=/root/.gramps/grampsdb && mkdir -p $db
+              db=/root/.gramps/grampsdb
+              # The entrypoint already made an empty tree of the same name.
+              rm -rf $db && mkdir -p $db
               gramps --config=database.path:$db -y -C "$GRAMPSWEB_TREE" -i /src/myheritage/murodov.ged
               # Fixed tree dir: browsers keep the home person per tree id.
               mv $db/*/ $db/family
