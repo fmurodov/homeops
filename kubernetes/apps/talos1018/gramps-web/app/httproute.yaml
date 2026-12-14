@@ -6,7 +6,7 @@ metadata:
   annotations:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Apps
-    gethomepage.dev/icon: sh-gramps-web
+    gethomepage.dev/icon: gramps-web
     gethomepage.dev/name: Gramps Web
     gethomepage.dev/app: gramps-web
     gethomepage.dev/description: Family tree
