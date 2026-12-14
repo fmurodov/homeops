@@ -7,7 +7,9 @@ metadata:
   labels:
     app.kubernetes.io/name: dn42-website
 spec:
-  ipFamilyPolicy: PreferDualStack
+  ipFamilyPolicy: SingleStack
+  ipFamilies:
+    - IPv6
   selector:
     app.kubernetes.io/name: dn42-website
   ports:
