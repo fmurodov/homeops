@@ -11,6 +11,10 @@ these PRs never automerge.
 # Itho Wi-Fi add-ons, see itho-wifi.md
 # renovate: datasource=github-releases depName=arjenhiemstra/ithowifi
 ithowifi: 3.3.0
+
+# Thread dongles (Sonoff Dongle-PMG24, otbr RCP), see thread-dongle.md
+# renovate: datasource=github-releases depName=Nerivec/silabs-firmware-builder
+silabs-firmware-builder: v2026.6.2-pre1
 ```
 
 ## Tracked elsewhere
@@ -18,7 +22,6 @@ ithowifi: 3.3.0
 | Device | Where updates show |
 | ------ | ------------------ |
 | Devices with a Home Assistant `update.*` entity (UniFi, Matter, Zigbee, Dyson, printer) | Home Assistant Settings > Updates |
-| Thread dongles (`otbr` RCP) | Manual; the flasher repo has no releases, see [thread-dongle.md](thread-dongle.md) |
 
 `update.itho_wifi_add_on_update` in Home Assistant is the `ithodaalderop` integration, not the
 add-on firmware.

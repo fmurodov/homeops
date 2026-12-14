@@ -20,6 +20,14 @@
       extractVersion: "^Version-(?<version>.+)$",
     },
     {
+      // Tags are vYYYY.M.P[-updateN][-preN]; stable releases are rare, so follow -pre too
+      description: "silabs-firmware-builder release tags",
+      matchDatasources: ["github-releases"],
+      matchPackageNames: ["Nerivec/silabs-firmware-builder"],
+      versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-update(?<build>\\d+))?(?:-pre(?<prerelease>\\d+))?$",
+      ignoreUnstable: false,
+    },
+    {
       description: "kustomize release tags are prefixed with kustomize/",
       matchDatasources: ["github-releases"],
       matchPackageNames: ["kubernetes-sigs/kustomize"],
