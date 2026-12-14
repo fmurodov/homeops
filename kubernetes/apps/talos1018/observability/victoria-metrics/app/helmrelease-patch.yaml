@@ -88,3 +88,34 @@ spec:
                 target_label: instance
               - target_label: __address__
                 replacement: blackbox-exporter:9115
+
+          # rock64's dn42 address, routed via UniFi both ways. Its on-link address would be
+          # reached directly but answer via UniFi, which drops the half-seen connection.
+          - job_name: rock64-node
+            static_configs:
+              - targets: ["[fd6d:cefe:ddc3::1]:9100"]
+                labels: {instance: rock64}
+          - job_name: rock64-frr
+            static_configs:
+              - targets: ["[fd6d:cefe:ddc3::1]:9342"]
+                labels: {instance: rock64}
+          - job_name: rock64-wg
+            static_configs:
+              - targets: ["[fd6d:cefe:ddc3::1]:9586"]
+                labels: {instance: rock64}
+
+          # dn42 SOA from the DN42 anycast resolver: the whole path through rock64.
+          - job_name: blackbox-dns-dn42
+            metrics_path: /probe
+            params:
+              module: [dns_dn42_soa]
+            static_configs:
+              - targets:
+                  - "[fd42:d42:d42:54::1]:53"
+            relabel_configs:
+              - source_labels: [__address__]
+                target_label: __param_target
+              - source_labels: [__param_target]
+                target_label: instance
+              - target_label: __address__
+                replacement: blackbox-exporter:9115

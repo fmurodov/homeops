@@ -28,6 +28,14 @@ spec:
           timeout: 10s
           http:
             preferred_ip_protocol: ip6
+        dns_dn42_soa:
+          prober: dns
+          timeout: 10s
+          dns:
+            preferred_ip_protocol: ip6
+            query_name: dn42
+            query_type: SOA
+            valid_rcodes: [NOERROR]
         dns_tj_ns:
           prober: dns
           timeout: 10s

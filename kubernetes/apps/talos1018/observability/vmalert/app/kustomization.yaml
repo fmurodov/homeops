@@ -11,6 +11,7 @@ configMapGenerator:
   - name: vmalert-rules
     behavior: merge
     files:
+      - ./rules/dn42.yaml
       - ./rules/longhorn.yaml
       - ./rules/mosquitto.yaml
       - ./rules/tunnel.yaml

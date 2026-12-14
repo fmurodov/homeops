@@ -14,6 +14,7 @@ configMapGenerator:
   - name: grafana-dashboards-custom
     behavior: merge
     files:
+      - dashboards/dn42.json
       - dashboards/ntp.json
       - dashboards/akvorado-flows.json
       - dashboards/trivy-vulnerabilities.json
