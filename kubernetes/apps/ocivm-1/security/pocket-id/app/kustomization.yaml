@@ -28,6 +28,12 @@ patches:
       - op: add
         path: /spec/enablePDB
         value: false
+      # The standby polls R2 for the next WAL after each miss (default 5s).
+      - op: add
+        path: /spec/postgresql
+        value:
+          parameters:
+            wal_retrieve_retry_interval: 60s
       - op: add
         path: /spec/bootstrap
         value:

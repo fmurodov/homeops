@@ -22,12 +22,15 @@ groups:
           summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} restarted more than 6 times in 6h"
 
       # A Job's failed pods outlive its successful retry (kept with the
-      # job history for days); KubeJobFailed covers Jobs instead.
+      # job history for days); KubeJobFailed covers Jobs instead. Pods the
+      # kubelet stopped for a node shutdown stay Failed until pod GC,
+      # already replaced.
       - alert: KubePodNotReady
         expr: >-
           sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown"}) > 0
           or (sum by (namespace, pod) (kube_pod_status_phase{phase="Failed"}) > 0
-          unless on (namespace, pod) kube_pod_owner{owner_kind="Job"})
+          unless on (namespace, pod) kube_pod_owner{owner_kind="Job"}
+          unless on (namespace, pod) kube_pod_status_reason{reason="TerminationByKubelet"} == 1)
         for: 15m
         labels:
           severity: warning

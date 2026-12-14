@@ -16,6 +16,15 @@ patches:
       kind: Cluster
       name: pocket-id-pg
     patch: |
+      # WAL churn fills Longhorn blocks past 1Gi; trim gives them back.
+      - op: replace
+        path: /spec/storage/size
+        value: 5Gi
+      - op: add
+        path: /spec/inheritedMetadata/labels
+        value:
+          recurring-job.longhorn.io/source: enabled
+          recurring-job.longhorn.io/weekly-trim: enabled
       - op: add
         path: /spec/bootstrap
         value:
