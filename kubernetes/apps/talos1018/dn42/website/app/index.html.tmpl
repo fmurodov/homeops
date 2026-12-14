@@ -1,0 +1,56 @@
+{{- $s := ds "site" -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AS{{ $s.asn }}</title>
+  <style>
+    :root { color-scheme: light dark; --muted: color-mix(in srgb, CanvasText 60%, Canvas); --line: color-mix(in srgb, CanvasText 15%, Canvas); }
+    body { margin: 0; background: Canvas; color: CanvasText; font: 15px/1.6 system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
+    h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+    h2 { margin: 2.5rem 0 0.75rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    p { margin: 0.25rem 0; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+    .sub { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 0.45rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { width: 35%; font-weight: 500; color: var(--muted); }
+    thead th { width: auto; font-size: 0.8rem; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AS{{ $s.asn }}</h1>
+    <p class="sub">{{ $s.name }} · IPv6-only <a href="https://dn42.dev">dn42</a> network · {{ $s.location }}</p>
+
+    <h2>Network</h2>
+    <table>
+      <tr><th>ASN</th><td class="mono">{{ $s.asn }}</td></tr>
+      <tr><th>Prefix</th><td class="mono">{{ $s.prefix }}</td></tr>
+      <tr><th>Maintainer</th><td class="mono">{{ $s.maintainer }}</td></tr>
+    </table>
+
+    <h2>Peering</h2>
+    <p>{{ $s.wanted }}</p>
+    <table>
+{{- range $s.peering }}
+      <tr><th>{{ index . 0 }}</th><td>{{ index . 1 }}</td></tr>
+{{- end }}
+    </table>
+
+    <h2>Peers</h2>
+    <table>
+      <thead><tr><th>Network</th><th>ASN</th><th>Location</th></tr></thead>
+{{- range $s.peers }}
+      <tr><td>{{ .name }}</td><td class="mono">{{ .asn }}</td><td>{{ .location }}</td></tr>
+{{- end }}
+    </table>
+
+    <h2>Contact</h2>
+    <p>Via the <code>{{ $s.maintainer }}</code> object in the dn42 registry.</p>
+  </main>
+</body>
+</html>
