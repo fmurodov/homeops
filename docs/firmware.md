@@ -14,7 +14,7 @@ ithowifi: 3.3.0
 
 # Thread dongles (Sonoff Dongle-PMG24, otbr RCP), see thread-dongle.md
 # renovate: datasource=github-releases depName=Nerivec/silabs-firmware-builder
-silabs-firmware-builder: v2026.6.2-pre1
+silabs-firmware-builder: v2026.6.2-pre2
 ```
 
 ## Tracked elsewhere
