@@ -115,11 +115,16 @@ spec:
         type: CharDevice
 ```
 
-Then, inside it:
+Then, inside it, with `TAG` set to the
+[Nerivec/silabs-firmware-builder](https://github.com/Nerivec/silabs-firmware-builder/releases)
+release pinned in [firmware.md](firmware.md). Check what is running with
+`kubectl -n home-automation exec deploy/otbr-1 -- ot-ctl rcp version`; the build date matches the release date.
 
 ```bash
+TAG=<silabs-firmware-builder version in firmware.md>
 pip install universal-silabs-flasher
-curl -sL -o /tmp/pmg24-ot-rcp.gbl https://github.com/iHost-Open-Source-Project/hassio-ihost-sonoff-dongle-flasher/raw/main/firmware-build/donglepmg24_mg24_openthread_stable_2.4.4_460800.gbl
+URL=$(curl -s https://api.github.com/repos/Nerivec/silabs-firmware-builder/releases/tags/$TAG | grep -o 'https://[^"]*/sonoff_dongle-pmg24_openthread_rcp_[^"]*_460800_[^"]*\.gbl')
+curl -sL -o /tmp/pmg24-ot-rcp.gbl "$URL"
 universal-silabs-flasher --device /dev/thread0 --bootloader-reset rts_dtr flash --firmware /tmp/pmg24-ot-rcp.gbl
 ```
 
@@ -128,8 +133,6 @@ application type at every baud rate, reaches nothing, and reports
 `Failed to probe running application type` — which looks exactly like dead hardware. With
 it, the Gecko bootloader answers at 115200. `baudrate` also works as a reset method;
 `slzb07` does not.
-
-You choose the firmware file here, so provenance is on you.
 
 ### Option B — SONOFF Dongle Flasher (official, web UI)
 
