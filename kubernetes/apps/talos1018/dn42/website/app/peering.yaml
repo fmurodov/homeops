@@ -1,0 +1,26 @@
+# Content of fmurodov.dn42, rendered into index.html at pod start.
+asn: 4242420908
+name: FMURODOV-DN42
+maintainer: FMURODOV-MNT
+prefix: fd6d:cefe:ddc3::/48
+location: Netherlands
+
+peering:
+  - [Tunnel, WireGuard]
+  - [Session, "One IPv6 unicast BGP session over link-local"]
+  - [Our link-local, "fe80::908"]
+  - [Not supported, "IPv4, multiprotocol BGP, extended next hop"]
+  - [Endpoint, "We connect to yours"]
+  - [Filtering, "Registry prefix filters and ROA validation"]
+  - [Communities, "dn42 region, country, latency, bandwidth and encryption"]
+
+# Who we'd like to hear from
+wanted: Low-latency peers in the Netherlands or nearby.
+
+peers:
+  - {name: Kioubit, asn: 4242423914, location: Germany}
+  - {name: iEdon, asn: 4242422189, location: Amsterdam}
+  - {name: RoutedBits, asn: 4242420207, location: Frankfurt}
+  - {name: s6v, asn: 4242423432, location: Amsterdam}
+  - {name: moe233, asn: 4242420253, location: Amsterdam}
+  - {name: OSCRX, asn: 4242423818, location: Houten}

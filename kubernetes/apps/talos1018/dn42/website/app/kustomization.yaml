@@ -12,4 +12,5 @@ configMapGenerator:
   - name: dn42-website
     files:
       - default.conf
-      - index.html
+      - index.html.tmpl
+      - peering.yaml
