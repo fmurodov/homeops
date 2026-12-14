@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AS4242420908 · fmurodov.dn42</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: Canvas; color: CanvasText; }
+    main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; line-height: 1.5; }
+    h1 { margin: 0; font-size: 1.8rem; }
+    h2 { margin: 2rem 0 0.5rem; font-size: 1.2rem; }
+    table { border-collapse: collapse; }
+    th, td { text-align: left; padding: 0.2rem 1.5rem 0.2rem 0; vertical-align: top; }
+    th { font-weight: 600; }
+    code { font-size: 0.95em; }
+    .muted { opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AS4242420908</h1>
+    <p class="muted">FMURODOV-DN42, a small IPv6-only <a href="https://dn42.dev">dn42</a> network in the Netherlands.</p>
+
+    <h2>Network</h2>
+    <table>
+      <tr><th>ASN</th><td><code>4242420908</code></td></tr>
+      <tr><th>Prefix</th><td><code>fd6d:cefe:ddc3::/48</code></td></tr>
+      <tr><th>Maintainer</th><td><code>FMURODOV-MNT</code></td></tr>
+      <tr><th>Location</th><td>Netherlands</td></tr>
+    </table>
+
+    <h2>Peering</h2>
+    <p>Open to peering with nearby networks, preferably in the Netherlands or elsewhere in western Europe with low latency.</p>
+    <ul>
+      <li>Tunnel: WireGuard</li>
+      <li>One BGP session, IPv6 unicast only, over link-local</li>
+      <li>Our link-local: <code>fe80::908</code></li>
+      <li>No IPv4, no multiprotocol BGP, no extended next hop</li>
+      <li>We filter by the registry and ROA, and set the dn42 region, latency, bandwidth and encryption communities</li>
+      <li>We connect to your endpoint</li>
+    </ul>
+
+    <h2>Current peers</h2>
+    <table>
+      <tr><th>Network</th><th>ASN</th></tr>
+      <tr><td>Kioubit</td><td><code>4242423914</code></td></tr>
+      <tr><td>iEdon</td><td><code>4242422189</code></td></tr>
+      <tr><td>RoutedBits</td><td><code>4242420207</code></td></tr>
+      <tr><td>s6v</td><td><code>4242423432</code></td></tr>
+      <tr><td>moe233</td><td><code>4242420253</code></td></tr>
+      <tr><td>OSCRX</td><td><code>4242423818</code></td></tr>
+    </table>
+
+    <h2>Contact</h2>
+    <p>See the <code>FMURODOV-MNT</code> and <code>AS4242420908</code> objects in the dn42 registry.</p>
+  </main>
+</body>
+</html>
