@@ -1,0 +1,10 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /srv
+	templates
+	file_server
+}

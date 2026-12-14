@@ -11,6 +11,6 @@ resources:
 configMapGenerator:
   - name: dn42-website
     files:
-      - default.conf
-      - index.html.tmpl
-      - peering.yaml
+      - Caddyfile
+      - index.html
+      - index.md
