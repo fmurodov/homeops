@@ -6,3 +6,4 @@ resources:
   - ./namespace.yaml
   - ./resolver/ks.yaml
   - ./authoritative/ks.yaml
+  - ./website/ks.yaml

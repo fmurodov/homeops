@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: Service
+metadata:
+  name: dn42-website
+  labels:
+    app.kubernetes.io/name: dn42-website
+spec:
+  ipFamilyPolicy: PreferDualStack
+  selector:
+    app.kubernetes.io/name: dn42-website
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
