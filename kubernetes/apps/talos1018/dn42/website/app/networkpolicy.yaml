@@ -1,7 +1,6 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
-# Reachable from dn42, so only the gateway may reach it, and it may only
-# reach DNS and VictoriaMetrics (for /api/peers).
+# Reachable from dn42, so only the gateway may reach it and it needs no egress.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -17,22 +16,6 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+  # An empty rule turns on default deny without allowing anything.
   egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: observability
-            app.kubernetes.io/name: victoria-metrics-single
-      toPorts:
-        - ports:
-            - port: "8428"
-              protocol: TCP
+    - {}
