@@ -542,7 +542,7 @@
       },
       "targets": [
         {
-          "expr": "frr_bgp_peer_state{job=\"rock64-frr\"}",
+          "expr": "max by (peer_desc, peer_as, peer) (frr_bgp_peer_state{job=\"rock64-frr\"})",
           "refId": "A",
           "instant": true,
           "format": "table",
@@ -552,7 +552,7 @@
           }
         },
         {
-          "expr": "frr_bgp_peer_uptime_seconds{job=\"rock64-frr\"}",
+          "expr": "max by (peer_desc) (frr_bgp_peer_uptime_seconds{job=\"rock64-frr\"})",
           "refId": "B",
           "instant": true,
           "format": "table",
@@ -562,7 +562,7 @@
           }
         },
         {
-          "expr": "frr_bgp_peer_prefixes_received_count_total{job=\"rock64-frr\"}",
+          "expr": "max by (peer_desc) (frr_bgp_peer_prefixes_received_count_total{job=\"rock64-frr\"})",
           "refId": "C",
           "instant": true,
           "format": "table",
@@ -572,7 +572,7 @@
           }
         },
         {
-          "expr": "frr_bgp_peer_prefixes_advertised_count_total{job=\"rock64-frr\"}",
+          "expr": "max by (peer_desc) (frr_bgp_peer_prefixes_advertised_count_total{job=\"rock64-frr\"})",
           "refId": "D",
           "instant": true,
           "format": "table",
@@ -582,7 +582,7 @@
           }
         },
         {
-          "expr": "label_replace(time() - wireguard_latest_handshake_seconds{job=\"rock64-wg\",interface=~\"wg-dn42-.+\"}, \"peer_desc\", \"$1\", \"interface\", \"wg-dn42-(.+)\")",
+          "expr": "max by (peer_desc) (label_replace(time() - wireguard_latest_handshake_seconds{job=\"rock64-wg\",interface=~\"wg-dn42-.+\"}, \"peer_desc\", \"$1\", \"interface\", \"wg-dn42-(.+)\"))",
           "refId": "E",
           "instant": true,
           "format": "table",
@@ -594,24 +594,22 @@
       ],
       "transformations": [
         {
-          "id": "merge",
-          "options": {}
+          "id": "joinByField",
+          "options": {
+            "byField": "peer_desc",
+            "mode": "outer"
+          }
         },
         {
           "id": "organize",
           "options": {
             "excludeByName": {
               "Time": true,
-              "__name__": true,
-              "afi": true,
-              "safi": true,
-              "vrf": true,
-              "local_as": true,
-              "instance": true,
-              "job": true,
-              "interface": true,
-              "public_key": true,
-              "allowed_ips": true
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true
             },
             "indexByName": {
               "peer_desc": 0,
@@ -633,22 +631,6 @@
               "Value #D": "Prefixes out",
               "Value #E": "Last handshake"
             }
-          }
-        },
-        {
-          "id": "filterByValue",
-          "options": {
-            "filters": [
-              {
-                "fieldName": "Peer",
-                "config": {
-                  "id": "isNull",
-                  "options": {}
-                }
-              }
-            ],
-            "type": "exclude",
-            "match": "any"
           }
         }
       ],
