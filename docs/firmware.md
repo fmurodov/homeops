@@ -10,7 +10,7 @@ these PRs never automerge.
 ```yaml
 # Itho Wi-Fi add-ons, see itho-wifi.md
 # renovate: datasource=github-releases depName=arjenhiemstra/ithowifi
-ithowifi: 3.3.0
+ithowifi: 3.3.1
 
 # Thread dongles (Sonoff Dongle-PMG24, otbr RCP), see thread-dongle.md
 # renovate: datasource=github-releases depName=Nerivec/silabs-firmware-builder
