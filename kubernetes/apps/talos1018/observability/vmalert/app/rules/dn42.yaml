@@ -20,12 +20,15 @@ groups:
           summary: "FRR is not running on rock64"
 
       - alert: DN42UnitDown
-        expr: 'node_systemd_unit_state{job="rock64-node",name!="frr.service",state="active"} == 0'
+        # Timer-run oneshots (dn42-gitops) are inactive between runs; only their failures count.
+        expr: >-
+          node_systemd_unit_state{job="rock64-node",name!="frr.service",type!="oneshot",state="active"} == 0
+          or node_systemd_unit_state{job="rock64-node",type="oneshot",state="failed"} == 1
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "{{ $labels.name }} is not active on rock64"
+          summary: "{{ $labels.name }} is not active or failed on rock64"
 
       - alert: DN42AllPeersDown
         expr: 'max(frr_bgp_peer_state{job="rock64-frr"}) < 1 or absent(frr_bgp_peer_state{job="rock64-frr"})'
