@@ -3,7 +3,7 @@
   packageRules: [
     {
       description: "Device firmware: update the devices, then merge by hand",
-      matchFileNames: ["docs/firmware.md"],
+      matchFileNames: ["docs/firmware.md", "docs/thread-dongle.md"],
       automerge: false,
       addLabels: ["firmware"],
     },

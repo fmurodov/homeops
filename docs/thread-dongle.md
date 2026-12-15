@@ -115,13 +115,21 @@ spec:
         type: CharDevice
 ```
 
-Then, inside it, with `TAG` set to the
-[Nerivec/silabs-firmware-builder](https://github.com/Nerivec/silabs-firmware-builder/releases)
-release pinned in [firmware.md](firmware.md). Check what is running with
+Copy the manifest, then apply it and open a shell in the pod:
+
+```bash
+pbpaste | kubectl apply -f -
+kubectl wait -n home-automation --for=condition=Ready pod/dongle-flasher
+kubectl exec -it -n home-automation dongle-flasher -- bash
+```
+
+Inside the pod (bash), flash the release pinned below; Renovate keeps it in step with
+[firmware.md](firmware.md). Check what is running with
 `kubectl -n home-automation exec deploy/otbr-1 -- ot-ctl rcp version`; the build date matches the release date.
 
 ```bash
-TAG=<silabs-firmware-builder version in firmware.md>
+# renovate: datasource=github-releases depName=Nerivec/silabs-firmware-builder
+TAG=v2026.6.2-pre2
 pip install universal-silabs-flasher
 URL=$(curl -s https://api.github.com/repos/Nerivec/silabs-firmware-builder/releases/tags/$TAG | grep -o 'https://[^"]*/sonoff_dongle-pmg24_openthread_rcp_[^"]*_460800_[^"]*\.gbl')
 curl -sL -o /tmp/pmg24-ot-rcp.gbl "$URL"
@@ -179,7 +187,7 @@ spec:
 ```
 
 ```bash
-kubectl apply -f sonoff-flasher.yaml
+pbpaste | kubectl apply -f -
 kubectl port-forward -n home-automation pod/sonoff-flasher 8324:8324
 ```
 
