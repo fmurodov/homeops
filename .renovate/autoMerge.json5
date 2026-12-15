@@ -5,12 +5,12 @@
   // gitleaks, so GitHub auto-merge would not wait for validate-talos.
   //
   // minimumReleaseAge needs a release date. Docker Hub, Helm repositories and
-  // tagged GitHub Actions have one; other registries, OCI charts and action
-  // digests don't, so they get a PR at once and are merged by hand.
+  // GitHub releases have one; ghcr.io, quay.io, OCI charts and action digests
+  // don't, so their patches and digests merge with no wait.
   packageRules: [
     {
-      description: "Automerge digest and patch updates after 3 days",
-      matchUpdateTypes: ["digest", "pinDigest", "patch"],
+      description: "Automerge minor, patch and digest updates after 3 days",
+      matchUpdateTypes: ["minor", "patch", "digest", "pinDigest"],
       automerge: true,
       automergeType: "pr",
       automergeStrategy: "squash",
@@ -18,15 +18,28 @@
       minimumReleaseAge: "3 days",
     },
     {
-      description: "Automerge GitHub Actions minor updates too",
-      // CI only; a bad action shows up as a red check, not a broken cluster
+      description: "No release date: no wait",
+      // With timestamp-required these would sit in Pending Status Checks with
+      // no branch until ticked on the dashboard.
+      matchDatasources: ["docker"],
+      // any registry host except Docker Hub
+      matchPackageNames: ["/^[a-z0-9-]+\\.[a-z0-9.-]+\\//", "!/^docker\\.io\\//"],
+      minimumReleaseAge: null,
+    },
+    {
+      description: "Action digests of moving tags have no release date either",
       matchManagers: ["github-actions"],
+      matchUpdateTypes: ["digest"],
+      minimumReleaseAge: null,
+    },
+    {
+      description: "Minor updates with no release date: merge by hand",
+      // Minors carry most app breaking changes; without the 3-day wait
+      // nothing catches a bad release first.
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/^[a-z0-9-]+\\.[a-z0-9.-]+\\//", "!/^docker\\.io\\//"],
       matchUpdateTypes: ["minor"],
-      automerge: true,
-      automergeType: "pr",
-      automergeStrategy: "squash",
-      platformAutomerge: false,
-      minimumReleaseAge: "3 days",
+      automerge: false,
     },
     {
       description: "Never automerge the platform or databases",
@@ -49,23 +62,6 @@
         "/kafka/",
         "gitea",
       ],
-      automerge: false,
-    },
-    {
-      description: "No release date: open the PR at once, merge by hand",
-      // With timestamp-required these would sit in Pending Status Checks with
-      // no branch until ticked on the dashboard.
-      matchDatasources: ["docker"],
-      // any registry host except Docker Hub
-      matchPackageNames: ["/^[a-z0-9-]+\\.[a-z0-9.-]+\\//", "!/^docker\\.io\\//"],
-      minimumReleaseAge: null,
-      automerge: false,
-    },
-    {
-      description: "Action digests of moving tags have no release date either",
-      matchManagers: ["github-actions"],
-      matchUpdateTypes: ["digest"],
-      minimumReleaseAge: null,
       automerge: false,
     },
     {
