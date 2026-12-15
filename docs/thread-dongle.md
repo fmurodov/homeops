@@ -131,9 +131,13 @@ Inside the pod (bash), flash the release pinned below; Renovate keeps it in step
 # renovate: datasource=github-releases depName=Nerivec/silabs-firmware-builder
 TAG=v2026.6.2-pre2
 pip install universal-silabs-flasher
-URL=$(curl -s https://api.github.com/repos/Nerivec/silabs-firmware-builder/releases/tags/$TAG | grep -o 'https://[^"]*/sonoff_dongle-pmg24_openthread_rcp_[^"]*_460800_[^"]*\.gbl')
+read URL SHA < <(curl -s https://api.github.com/repos/Nerivec/silabs-firmware-builder/releases/tags/$TAG | python3 -c '
+import json, sys
+a = [a for a in json.load(sys.stdin)["assets"] if a["name"].startswith("sonoff_dongle-pmg24_openthread_rcp_") and "_460800_" in a["name"]][0]
+print(a["browser_download_url"], a["digest"].removeprefix("sha256:"))')
 curl -sL -o /tmp/pmg24-ot-rcp.gbl "$URL"
-universal-silabs-flasher --device /dev/thread0 --bootloader-reset rts_dtr flash --firmware /tmp/pmg24-ot-rcp.gbl
+echo "$SHA  /tmp/pmg24-ot-rcp.gbl" | sha256sum -c && \
+  universal-silabs-flasher --device /dev/thread0 --bootloader-reset rts_dtr flash --firmware /tmp/pmg24-ot-rcp.gbl
 ```
 
 `--bootloader-reset rts_dtr` is **required** on this board. Without it the tool probes every
