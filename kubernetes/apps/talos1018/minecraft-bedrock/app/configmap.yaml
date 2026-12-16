@@ -11,7 +11,7 @@ data:
   # Options: https://github.com/itzg/docker-minecraft-bedrock-server#server-properties
   # Clients auto-update and only join a matching server version.
   # renovate: datasource=github-releases depName=LomotHo/minecraft-bedrock
-  VERSION: 1.26.70.3
+  VERSION: 1.26.71.1
   EULA: "TRUE"
   GAMEMODE: "creative"
   SERVER_NAME: "obshi"
