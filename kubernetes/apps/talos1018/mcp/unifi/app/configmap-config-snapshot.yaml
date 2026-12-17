@@ -1,0 +1,294 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: unifi-config-snapshot
+data:
+  known_hosts: |
+    github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+  snapshot.py: |
+    """Dumps UniFi Network configs as sorted JSON: <console>/<site>/<endpoint>.json.
+
+    CONSOLES lists console names (e.g. 1018lc); each reads UNIFI_<NAME>_HOST,
+    UNIFI_<NAME>_USERNAME, UNIFI_<NAME>_PASSWORD and optional UNIFI_<NAME>_SOCKS
+    (host:port of a SOCKS5 proxy, e.g. a NetBird netstack client).
+    Read-only (View Only accounts). Secrets are redacted, counters and state dropped.
+    """
+    import http.client
+    import json
+    import socket
+    import struct
+    import os
+    import re
+    import ssl
+    import sys
+    import time
+
+    OUT = sys.argv[1] if len(sys.argv) > 1 else "/out"
+
+    # Classic API, per site: file name -> path under /api/s/<site>/
+    CLASSIC = {
+        "networks": "rest/networkconf",
+        "wifi": "rest/wlanconf",
+        "port-forwards": "rest/portforward",
+        "static-routes": "rest/routing",
+        "firewall-groups": "rest/firewallgroup",
+        "firewall-rules-legacy": "rest/firewallrule",
+        "port-profiles": "rest/portconf",
+        "dynamic-dns": "rest/dynamicdns",
+        "radius-profiles": "rest/radiusprofile",
+        "user-groups": "rest/usergroup",
+        "dhcp-options": "rest/dhcpoption",
+        "tags": "rest/tag",
+        "schedules": "rest/scheduletask",
+        "settings": "rest/setting",
+        "clients": "rest/user",
+        "devices": "stat/device",
+    }
+    # v2 API, per site: file name -> path under /v2/api/site/<site>/
+    V2 = {
+        "firewall-zones": "firewall/zone",
+        "firewall-policies": "firewall-policies",
+        "traffic-rules": "trafficrules",
+        "traffic-routes": "trafficroutes",
+        "dns-records": "static-dns",
+        "nat-rules": "nat",
+        "qos-rules": "qos-rules",
+        "acl-rules": "acl-rules",
+        "ap-groups": "apgroups",
+        "content-filtering": "content-filtering",
+    }
+
+    SECRET = re.compile(r"^x_|pass(word|phrase)|secret|private_?key|psk|token|_key$", re.I)
+    VOLATILE = re.compile(
+        r"(^|_)(last_seen|first_seen|uptime|timestamp|stat|stats|satisfaction|bytes|packets|"
+        r"rx|tx_bytes|tx_packets|num_sta|user-num_sta|guest-num_sta|next_.*|last_.*)$"
+    )
+    # Device fields that are configuration; the rest of stat/device is live state.
+    DEVICE_KEEP = {
+        "_id", "name", "mac", "model", "type", "version", "adopted", "port_overrides",
+        "config_network", "mgmt_network_id", "radio_table", "outlet_overrides",
+        "ethernet_overrides", "led_override", "led_override_color",
+        "led_override_color_brightness", "stp_priority", "stp_version",
+        "jumboframe_enabled", "flowctrl_enabled", "dot1x_portctrl_enabled",
+        "snmp_contact", "snmp_location", "lcm_brightness", "lcm_night_mode_enabled",
+        "outdoor_mode_override", "atf_enabled", "mesh_sta_vap_enabled",
+        "switch_vlan_enabled", "lte_ext_ant", "wlan_overrides", "power_source_ctrl_enabled",
+    }
+    # Client fields that someone set on purpose; only such clients are kept.
+    CLIENT_KEEP = {
+        "_id", "mac", "name", "note", "noted", "use_fixedip", "fixed_ip", "network_id",
+        "usergroup_id", "blocked", "fixed_ap_enabled", "fixed_ap_mac",
+        "local_dns_record", "local_dns_record_enabled",
+        "virtual_network_override_enabled", "virtual_network_override_id",
+    }
+    CLIENT_SET = {"name", "note", "use_fixedip", "blocked", "local_dns_record_enabled",
+                  "fixed_ap_enabled", "virtual_network_override_enabled"}
+
+
+    def clean(v):
+        if isinstance(v, dict):
+            out = {}
+            for k, x in v.items():
+                nested = isinstance(x, dict) or (isinstance(x, list) and x and all(isinstance(i, dict) for i in x))
+                if SECRET.search(k) and "public" not in k and not nested and not isinstance(x, bool):
+                    out[k] = "<redacted>" if x not in ("", None, []) else x
+                elif VOLATILE.search(k):
+                    continue
+                else:
+                    out[k] = clean(x)
+            return out
+        if isinstance(v, list):
+            return [clean(x) for x in v]
+        return v
+
+
+    def sort_key(o):
+        if not isinstance(o, dict):
+            return (0, json.dumps(o, sort_keys=True))
+        return (o.get("index", 0) if isinstance(o.get("index"), int) else 0,
+                str(o.get("key") or o.get("name") or o.get("mac") or o.get("_id") or o.get("id") or ""))
+
+
+    def socks5_connect(proxy, host, port, timeout):
+        ph, pp = proxy.rsplit(":", 1)
+        s = socket.create_connection((ph, int(pp)), timeout)
+        s.sendall(b"\x05\x01\x00")
+        if s.recv(2) != b"\x05\x00":
+            raise OSError("socks5: no-auth refused")
+        h = host.strip("[]").encode()
+        s.sendall(b"\x05\x01\x00\x03" + bytes([len(h)]) + h + struct.pack(">H", port))
+        rep = s.recv(4)
+        if len(rep) < 2 or rep[1] != 0:
+            raise OSError("socks5: connect failed")
+        # Skip the bound address in the reply.
+        n = {1: 4, 4: 16}.get(rep[3]) or s.recv(1)[0]
+        s.recv(n + 2)
+        return s
+
+
+    class Client:
+        def __init__(self, host, socks=None):
+            self.ctx = ssl.create_default_context()
+            # Consoles serve their own self-signed certificates.
+            self.ctx.check_hostname = False
+            self.ctx.verify_mode = ssl.CERT_NONE
+            self.host, self.socks = host, socks
+            self.csrf = None
+            # Kept by hand: cookiejar is unreliable with IPv6 literal hosts.
+            self.cookie = None
+
+        def conn(self):
+            c = http.client.HTTPSConnection(self.host, context=self.ctx, timeout=30)
+            if self.socks:
+                h, p = self.host, 443
+                if h.count(":") == 1 or "]:" in h:
+                    h, p = h.rsplit(":", 1)
+                raw = socks5_connect(self.socks, h, int(p), 30)
+                c.sock = self.ctx.wrap_socket(raw, server_hostname=None)
+            return c
+
+        def req(self, method, path, body=None):
+            headers = {"Content-Type": "application/json"}
+            if self.csrf:
+                headers["X-CSRF-Token"] = self.csrf
+            if self.cookie:
+                headers["Cookie"] = self.cookie
+            c = self.conn()
+            try:
+                c.request(method, path, json.dumps(body) if body is not None else None, headers)
+                resp = c.getresponse()
+                raw = resp.read()
+                if resp.status >= 400:
+                    raise HTTPStatus(resp.status)
+                self.csrf = resp.getheader("X-CSRF-Token") or self.csrf
+                for h in resp.headers.get_all("Set-Cookie") or []:
+                    if h.startswith("TOKEN="):
+                        self.cookie = h.split(";", 1)[0]
+                return json.loads(raw) if raw else {}
+            finally:
+                c.close()
+
+        def get(self, path):
+            d = self.req("GET", path)
+            return d.get("data", d) if isinstance(d, dict) and "meta" in d else d
+
+
+    class HTTPStatus(Exception):
+        def __init__(self, code):
+            super().__init__(code)
+            self.code = code
+
+
+    def dump_console(name, out):
+        env = "UNIFI_" + name.upper()
+        socks = os.environ.get(env + "_SOCKS")
+        c = Client(os.environ[env + "_HOST"], socks)
+        login = {
+            "username": os.environ[env + "_USERNAME"],
+            "password": os.environ[env + "_PASSWORD"],
+            "rememberMe": False,
+        }
+        # Through NetBird, the tunnel may still be coming up: retry for ~2 min.
+        for attempt in range(24 if socks else 1):
+            try:
+                c.req("POST", "/api/auth/login", login)
+                break
+            except OSError:
+                if attempt == (23 if socks else 0):
+                    raise
+                time.sleep(5)
+        failed = []
+        try:
+            for site in c.get("/proxy/network/api/self/sites"):
+                sname = site["name"]
+                d = os.path.join(out, site.get("desc") or sname)
+                os.makedirs(d, exist_ok=True)
+                jobs = [(f, "/proxy/network/api/s/" + sname + "/" + p) for f, p in CLASSIC.items()]
+                jobs += [(f, "/proxy/network/v2/api/site/" + sname + "/" + p) for f, p in V2.items()]
+                for fname, path in jobs:
+                    try:
+                        data = c.get(path)
+                    except HTTPStatus as e:
+                        # Missing on this version or not allowed for View Only: skip, keep going.
+                        print(name, "skip", fname, e.code, file=sys.stderr)
+                        if e.code not in (400, 404):
+                            failed.append(fname)
+                        continue
+                    if fname == "devices":
+                        data = [{k: v for k, v in o.items() if k in DEVICE_KEEP} for o in data]
+                    if fname == "clients":
+                        data = [{k: v for k, v in o.items() if k in CLIENT_KEEP}
+                                for o in data if any(o.get(k) for k in CLIENT_SET)]
+                    data = clean(data)
+                    if isinstance(data, list):
+                        data.sort(key=sort_key)
+                    with open(os.path.join(d, fname + ".json"), "w") as f:
+                        json.dump(data, f, indent=2, sort_keys=True, ensure_ascii=False)
+                        f.write("\n")
+        finally:
+            try:
+                c.req("POST", "/api/auth/logout", {})
+            except Exception:
+                pass
+        return failed
+
+
+    def main():
+        bad = False
+        for name in os.environ["CONSOLES"].split():
+            out = os.path.join(OUT, name)
+            os.makedirs(out, exist_ok=True)
+            try:
+                failed = dump_console(name, out)
+            except Exception as e:
+                # Unreachable or login refused: the commit step keeps the old copy.
+                print(name, "failed:", repr(e), file=sys.stderr)
+                open(os.path.join(out, ".failed"), "w").write(repr(e) + "\n")
+                bad = True
+                continue
+            if failed:
+                # Partial dump: the commit step keeps old copies of what failed.
+                open(os.path.join(out, ".partial"), "w").write("\n".join(failed) + "\n")
+                print(name, "partial:", " ".join(failed), file=sys.stderr)
+        # The commit step still runs; it fails the Job afterwards if this file exists.
+        if bad:
+            open(os.path.join(OUT, ".failed"), "w").write("")
+
+
+    if __name__ == "__main__":
+        main()
+  commit.sh: |
+    #!/bin/sh
+    # Commits the dumps in /out/<console>/ to the repo when something changed.
+    set -eu
+    cd /tmp
+    git clone -q --depth 50 "$GIT_REMOTE" repo || { mkdir repo; git -C repo init -q -b master; git -C repo remote add origin "$GIT_REMOTE"; }
+    cd repo
+    for d in /out/*/; do
+      c=$(basename "$d")
+      if [ -f "$d.failed" ]; then
+        echo "$c: unreachable, keeping the previous copy"
+        continue
+      fi
+      if [ -f "$d.partial" ]; then
+        # Some endpoints failed: update what we got, keep the old copies of the rest.
+        echo "$c: partial: $(xargs < "$d.partial")"
+      else
+        rm -rf "./$c"
+      fi
+      mkdir -p "./$c"
+      cp -r "$d." "./$c/"
+      rm -f "./$c/.partial"
+    done
+    git add -A
+    if git diff --cached --quiet; then
+      echo "no changes"
+    else
+      git commit -q -m "unifi: $(git diff --cached --name-only | sed 's|\.json$||' | xargs | cut -c1-200)"
+      git push -q origin HEAD:master
+      git log -1 --stat --format='%h %s'
+    fi
+    # A console that could not be read fails the Job, after the others were saved.
+    [ ! -f /out/.failed ]

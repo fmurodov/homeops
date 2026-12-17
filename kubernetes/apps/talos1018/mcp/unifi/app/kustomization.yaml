@@ -9,3 +9,6 @@ resources:
   - ./service.yaml
   - ./httproute.yaml
   - ./networkpolicy.yaml
+  - ./unifi-config-snapshot-secret.sops.yaml
+  - ./configmap-config-snapshot.yaml
+  - ./cronjob-config-snapshot.yaml
