@@ -80,6 +80,18 @@ spec:
             Match   talos
             Exclude talos-service ^auditd$
 
+        # Console dashboard polls machined ~2k times/h per node
+        [FILTER]
+            Name    grep
+            Match   talos
+            Exclude msg service "dashboard"
+
+        # talos-level is always info; the real level is only in msg
+        [FILTER]
+            Name    grep
+            Match   talos
+            Exclude msg ^\S+\s+DEBUG\s
+
         [FILTER]
             Name    record_modifier
             Match   talos
