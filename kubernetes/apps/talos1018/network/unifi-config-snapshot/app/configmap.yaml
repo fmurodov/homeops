@@ -52,7 +52,7 @@ data:
         "content-filtering": "content-filtering",
     }
     SECRET = re.compile(r"^x_|pass(word|phrase)|secret|private_?key|psk|token|_key$", re.I)
-    VOLATILE = re.compile(r"(^|_)(uptime|timestamp|stats?|satisfaction|bytes|packets|num_sta|last_.*|next_.*)$")
+    VOLATILE = re.compile(r"(^|_)(uptime|timestamp|hits|stats?|satisfaction|bytes|packets|num_sta|last_.*|next_.*)$")
     # stat/device is mostly live state: keep only these.
     DEVICE_KEEP = {
         "_id", "name", "mac", "model", "version", "config_network", "mgmt_network_id",
