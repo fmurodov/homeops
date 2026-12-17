@@ -38,22 +38,22 @@ spec:
               env:
                 - name: CONSOLES
                   value: 1018lc
-                # Same View Only account as the MCP server.
+                # Own View Only local account.
                 - name: UNIFI_1018LC_HOST
                   valueFrom:
                     secretKeyRef:
-                      name: unifi-mcp-secret
-                      key: UNIFI_HOST
+                      name: unifi-config-1018lc-secret
+                      key: UNIFI_1018LC_HOST
                 - name: UNIFI_1018LC_USERNAME
                   valueFrom:
                     secretKeyRef:
-                      name: unifi-mcp-secret
-                      key: UNIFI_USERNAME
+                      name: unifi-config-1018lc-secret
+                      key: UNIFI_1018LC_USERNAME
                 - name: UNIFI_1018LC_PASSWORD
                   valueFrom:
                     secretKeyRef:
-                      name: unifi-mcp-secret
-                      key: UNIFI_PASSWORD
+                      name: unifi-config-1018lc-secret
+                      key: UNIFI_1018LC_PASSWORD
               securityContext: &sc
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

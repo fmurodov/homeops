@@ -11,3 +11,4 @@ resources:
   - ./multus/ks.yaml
   - ./netbootxyz/ks.yaml
   - ./openspeedtest/ks.yaml
+  - ./unifi-config-snapshot/ks.yaml
