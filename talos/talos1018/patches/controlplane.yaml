@@ -15,6 +15,13 @@ machine:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
 
+  # Service logs go to the fluent-bit Service on this node, which adds the node
+  # name and ships them to VictoriaLogs. Kernel logs: KmsgLogConfig below.
+  logging:
+    destinations:
+      - endpoint: tcp://[fd00:1018:2000::5170]:5170/
+        format: json_lines
+
   # VLANs 2 and 3 exist only as parents for Multus pods (otbr, Home Assistant).
   # Without these the nodes take SLAAC addresses on them, which puts the API
   # server, kubelet, apid and etcd metrics on-link in LAN and IoT, past the UniFi
@@ -281,3 +288,8 @@ kind: VLANConfig
 name: net0.3
 vlanID: 3
 parent: net0
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: fluent-bit
+url: tcp://[fd00:1018:2000::5170]:5170/

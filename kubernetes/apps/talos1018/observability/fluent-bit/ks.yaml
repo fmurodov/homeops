@@ -20,6 +20,9 @@ spec:
   prune: true
   wait: true
   postBuild:
+    substitute:
+      # Fixed: the Talos patches point machine.logging at it
+      TALOS_LOGS_IP: "fd00:1018:2000::5170"
     substituteFrom:
       - kind: Secret
         name: cluster-secrets
