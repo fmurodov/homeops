@@ -28,12 +28,6 @@ data:
     user homeassistant
     topic readwrite #
 
-    user itho-hru
-    topic readwrite ithohru/#
-
-    user itho-wpu
-    topic readwrite ithowpu/#
-
     user itho-autotemp
     topic readwrite ithotemp/#
 
