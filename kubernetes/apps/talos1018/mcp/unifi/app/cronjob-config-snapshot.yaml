@@ -1,0 +1,115 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+# Nightly read-only dump of the UniFi configs into a private git repo, as a changelog.
+# One folder per console (CONSOLES); see snapshot.py for the env per console.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: unifi-config-snapshot
+spec:
+  schedule: "17 3 * * *"
+  timeZone: Europe/Amsterdam
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: unifi-config-snapshot
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            fsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              image: python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+              command: ["python3", "-I", "/scripts/snapshot.py", "/out"]
+              env:
+                - name: CONSOLES
+                  value: 1018lc
+                # Same View Only account as the MCP server.
+                - name: UNIFI_1018LC_HOST
+                  valueFrom:
+                    secretKeyRef:
+                      name: unifi-mcp-secret
+                      key: UNIFI_HOST
+                - name: UNIFI_1018LC_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: unifi-mcp-secret
+                      key: UNIFI_USERNAME
+                - name: UNIFI_1018LC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: unifi-mcp-secret
+                      key: UNIFI_PASSWORD
+              securityContext: &sc
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources: &res
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                - name: out
+                  mountPath: /out
+          containers:
+            - name: commit
+              image: alpine/git:2.56.1@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec
+              command: ["/bin/sh", "/scripts/commit.sh"]
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: GIT_REMOTE
+                  value: git@github.com:fmurodov/unifi-config.git
+                - name: GIT_SSH_COMMAND
+                  value: ssh -i /ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/scripts/known_hosts
+                - name: GIT_AUTHOR_NAME
+                  value: unifi-config-snapshot
+                - name: GIT_AUTHOR_EMAIL
+                  value: unifi-config-snapshot@localhost
+                - name: GIT_COMMITTER_NAME
+                  value: unifi-config-snapshot
+                - name: GIT_COMMITTER_EMAIL
+                  value: unifi-config-snapshot@localhost
+              securityContext: *sc
+              resources: *res
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                - name: out
+                  mountPath: /out
+                - name: ssh
+                  mountPath: /ssh
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: scripts
+              configMap:
+                name: unifi-config-snapshot
+            - name: out
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+            - name: ssh
+              secret:
+                secretName: unifi-config-snapshot-secret
+                # Group-readable for fsGroup; ssh only rejects keys the user owns.
+                defaultMode: 0440
