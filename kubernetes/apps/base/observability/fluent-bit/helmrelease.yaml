@@ -18,6 +18,16 @@ spec:
       prometheus.io/scrape: "true"
       prometheus.io/port: "2020"
       prometheus.io/path: /api/v1/metrics/prometheus
+    env:
+      - name: NODE_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: spec.nodeName
+    extraPorts:
+      - name: talos
+        port: 5170
+        containerPort: 5170
+        protocol: TCP
     resources:
       requests:
         cpu: 50m
@@ -44,6 +54,14 @@ spec:
             DB                /var/log/flb_kube.db
             Mem_Buf_Limit     5MB
             Skip_Long_Lines   On
+
+        [INPUT]
+            Name              tcp
+            Listen            ::
+            Port              5170
+            Format            json
+            Tag               talos
+            Mem_Buf_Limit     5MB
       filters: |
         [FILTER]
             Name                kubernetes
@@ -55,12 +73,26 @@ spec:
             Buffer_Size         0
             Merge_Log           On
             Keep_Log            On
+
+        [FILTER]
+            Name    record_modifier
+            Match   talos
+            Record  hostname $${NODE_NAME}
       outputs: |
         [OUTPUT]
             Name        loki
-            Match       *
+            Match       kube.*
             Host        victoria-logs-victoria-logs-single-server
             Port        9428
             URI         /insert/loki/api/v1/push?_msg_field=message,msg,log
             Labels      job=fluent-bit
             Label_Keys  $kubernetes['namespace_name'], $kubernetes['pod_name'], $kubernetes['container_name']
+
+        [OUTPUT]
+            Name              http
+            Match             talos
+            Host              victoria-logs-victoria-logs-single-server
+            Port              9428
+            URI               /insert/jsonline?_stream_fields=hostname,talos-service,facility&_msg_field=msg&_time_field=talos-time
+            Format            json_lines
+            json_date_key     false

@@ -11,6 +11,13 @@ machine:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
 
+  # Service logs go to the fluent-bit Service on this node, which adds the node
+  # name and ships them to VictoriaLogs. Kernel logs: KmsgLogConfig below.
+  logging:
+    destinations:
+      - endpoint: tcp://[fd19:7398:d4e5:200::5170]:5170/
+        format: json_lines
+
 cluster:
   etcd:
     advertisedSubnets:
@@ -164,3 +171,8 @@ apiVersion: v1alpha1
 kind: UserVolumeConfig
 name: local-path-provisioner
 volumeType: directory
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: fluent-bit
+url: tcp://[fd19:7398:d4e5:200::5170]:5170/

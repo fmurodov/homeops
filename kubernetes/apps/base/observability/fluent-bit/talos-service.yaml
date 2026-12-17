@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+# Talos sends service and kernel logs here (machine.logging and KmsgLogConfig in
+# talos/<cluster>/patches). The node config needs a fixed IP, and Local keeps
+# each node on its own fluent-bit pod, which stamps the node name.
+apiVersion: v1
+kind: Service
+metadata:
+  name: fluent-bit-talos
+spec:
+  clusterIP: ${TALOS_LOGS_IP}
+  ipFamilies:
+    - IPv6
+  ipFamilyPolicy: SingleStack
+  internalTrafficPolicy: Local
+  ports:
+    - name: talos
+      port: 5170
+      targetPort: talos
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: fluent-bit
+    app.kubernetes.io/instance: fluent-bit
