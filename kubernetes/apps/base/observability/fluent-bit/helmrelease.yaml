@@ -74,6 +74,12 @@ spec:
             Merge_Log           On
             Keep_Log            On
 
+        # Talos auditd sends ~500 syscall records/s and overflows the buffer
+        [FILTER]
+            Name    grep
+            Match   talos
+            Exclude talos-service ^auditd$
+
         [FILTER]
             Name    record_modifier
             Match   talos
