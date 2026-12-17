@@ -11,7 +11,8 @@ data:
     """Dumps UniFi Network configs as sorted JSON: <console>/<site>/<endpoint>.json.
 
     CONSOLES lists console names (e.g. 1018lc); each reads UNIFI_<NAME>_HOST,
-    UNIFI_<NAME>_USERNAME, UNIFI_<NAME>_PASSWORD and optional UNIFI_<NAME>_SOCKS
+    UNIFI_<NAME>_API_KEY (a local key of a View Only user) or else
+    UNIFI_<NAME>_USERNAME + UNIFI_<NAME>_PASSWORD, and optional UNIFI_<NAME>_SOCKS
     (host:port of a SOCKS5 proxy, e.g. a NetBird netstack client).
     Read-only (View Only accounts). Secrets are redacted, counters and state dropped.
     """
@@ -129,7 +130,7 @@ data:
 
 
     class Client:
-        def __init__(self, host, socks=None):
+        def __init__(self, host, socks=None, api_key=None):
             self.ctx = ssl.create_default_context()
             # Consoles serve their own self-signed certificates.
             self.ctx.check_hostname = False
@@ -138,6 +139,7 @@ data:
             self.csrf = None
             # Kept by hand: cookiejar is unreliable with IPv6 literal hosts.
             self.cookie = None
+            self.api_key = api_key
 
         def conn(self):
             c = http.client.HTTPSConnection(self.host, context=self.ctx, timeout=30)
@@ -155,6 +157,8 @@ data:
                 headers["X-CSRF-Token"] = self.csrf
             if self.cookie:
                 headers["Cookie"] = self.cookie
+            if self.api_key:
+                headers["X-API-Key"] = self.api_key
             c = self.conn()
             try:
                 c.request(method, path, json.dumps(body) if body is not None else None, headers)
@@ -184,16 +188,19 @@ data:
     def dump_console(name, out):
         env = "UNIFI_" + name.upper()
         socks = os.environ.get(env + "_SOCKS")
-        c = Client(os.environ[env + "_HOST"], socks)
-        login = {
-            "username": os.environ[env + "_USERNAME"],
-            "password": os.environ[env + "_PASSWORD"],
-            "rememberMe": False,
-        }
+        api_key = os.environ.get(env + "_API_KEY")
+        c = Client(os.environ[env + "_HOST"], socks, api_key)
         # Through NetBird, the tunnel may still be coming up: retry for ~2 min.
         for attempt in range(24 if socks else 1):
             try:
-                c.req("POST", "/api/auth/login", login)
+                if api_key:
+                    c.get("/proxy/network/api/self/sites")
+                else:
+                    c.req("POST", "/api/auth/login", {
+                        "username": os.environ[env + "_USERNAME"],
+                        "password": os.environ[env + "_PASSWORD"],
+                        "rememberMe": False,
+                    })
                 break
             except OSError:
                 if attempt == (23 if socks else 0):
@@ -229,7 +236,8 @@ data:
                         f.write("\n")
         finally:
             try:
-                c.req("POST", "/api/auth/logout", {})
+                if not api_key:
+                    c.req("POST", "/api/auth/logout", {})
             except Exception:
                 pass
         return failed

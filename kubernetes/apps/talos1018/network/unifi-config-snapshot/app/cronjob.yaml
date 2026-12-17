@@ -38,22 +38,17 @@ spec:
               env:
                 - name: CONSOLES
                   value: 1018lc
-                # Own View Only local account.
+                # Local API key made as the View Only user config-snapshot.
                 - name: UNIFI_1018LC_HOST
                   valueFrom:
                     secretKeyRef:
                       name: unifi-config-1018lc-secret
                       key: UNIFI_1018LC_HOST
-                - name: UNIFI_1018LC_USERNAME
+                - name: UNIFI_1018LC_API_KEY
                   valueFrom:
                     secretKeyRef:
                       name: unifi-config-1018lc-secret
-                      key: UNIFI_1018LC_USERNAME
-                - name: UNIFI_1018LC_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: unifi-config-1018lc-secret
-                      key: UNIFI_1018LC_PASSWORD
+                      key: UNIFI_1018LC_API_KEY
               securityContext: &sc
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
