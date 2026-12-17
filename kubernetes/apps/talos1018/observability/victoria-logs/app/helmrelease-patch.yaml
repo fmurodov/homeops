@@ -25,3 +25,7 @@ spec:
       retentionDiskSpaceUsage: "25GiB"
       persistentVolume:
         existingClaim: victoria-logs-data-v2
+      # 1Gi OOMed once Talos and more syslog senders were added
+      resources:
+        limits:
+          memory: 2Gi
