@@ -6,7 +6,7 @@ MQTT broker for the home-automation namespace.
 
 | Port | Transport | Used by |
 | ---- | --------- | ------- |
-| 1883 | plaintext | Itho add-ons, metrics exporter |
+| 1883 | plaintext | Itho Autotemp add-on, metrics exporter |
 | 8883 | TLS       | Home Assistant, via `mqtt.${CLUSTER_DOMAIN}` (public CA, no custom certificate) |
 
 Both listeners require authentication: the `password-file` and `acl-file`
@@ -31,8 +31,7 @@ The broker is in Cilium's `internal-pool` (`service.kubernetes.io/topology: inte
 
 ## Credentials
 
-Users: `homeassistant`, `itho-hru` (the ventilation add-on), `itho-wpu`
-(the heat pump add-on), `itho-autotemp` (the Autotemp add-on), `esphome`,
+Users: `homeassistant`, `itho-autotemp` (the Autotemp add-on), `esphome`,
 `exporter` (metrics sidecar) and `admin` (debugging). Plain passwords are in
 `app/mosquitto-clients-secret.sops.yaml`; only `exporter` is read from it.
 The Itho add-ons themselves are described in [docs/itho-wifi.md](../../../../../docs/itho-wifi.md).

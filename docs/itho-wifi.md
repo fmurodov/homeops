@@ -12,23 +12,23 @@ floor heating, and how they reach Home Assistant.
 
 ## Modules
 
-All three run the add-on firmware version in [firmware.md](firmware.md) (stable channel) and
-publish to the cluster broker over
-plaintext MQTT on port 1883. The add-on cannot do TLS; see the
+All three run the add-on firmware version in [firmware.md](firmware.md) (stable channel).
+The HRU and WPU reach Home Assistant over the REST API; only the Autotemp still publishes to
+the cluster broker, over plaintext MQTT on port 1883. The add-on cannot do TLS; see the
 [mosquitto README](../kubernetes/apps/talos1018/home-automation/mosquitto/README.md).
 
-| Hostname | Connected to | Device fw | Broker user | Base topic |
-| -------- | ------------ | --------- | ----------- | ---------- |
-| `itho-hru` | HRU ECO 300 ventilation | — | `itho-hru` | `ithohru` |
-| `itho-wpu` | WPU 45KC-5G heat pump | 37 | `itho-wpu` | `ithowpu` |
-| `itho-autotemp` | Autotemp Spider floor heating controller | 10 | `itho-autotemp` | `ithotemp` |
+| Hostname | Connected to | Device fw | Transport | Broker user | Base topic |
+| -------- | ------------ | --------- | --------- | ----------- | ---------- |
+| `itho-hru` | HRU ECO 300 ventilation | — | REST API | — | — |
+| `itho-wpu` | WPU 45KC-5G heat pump | 37 | REST API | — | — |
+| `itho-autotemp` | Autotemp Spider floor heating controller | 10 | MQTT | `itho-autotemp` | `ithotemp` |
 
 Home Assistant MQTT Discovery is **off** on every module — the `ithodaalderop` integration
 creates the entities instead. API and web authentication are on; turn API auth off
 temporarily only when reading device settings over the REST API.
 
-The broker user is the hostname; the base topic is the add-on default and differs.
-Passwords are in `mosquitto-clients-secret.sops.yaml`.
+For the Autotemp the broker user is the hostname; the base topic is the add-on default and
+differs. Its password is in `mosquitto-clients-secret.sops.yaml`.
 
 ## Home Assistant
 
