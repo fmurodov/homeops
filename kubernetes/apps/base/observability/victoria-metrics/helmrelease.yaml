@@ -113,6 +113,15 @@ spec:
                     - __meta_kubernetes_pod_label_app_kubernetes_io_part_of
                   action: drop
                   regex: flux-system;flux
+                # role: pod yields one target per container port; keep the annotated one
+                - source_labels:
+                    - __meta_kubernetes_pod_container_init
+                  action: drop
+                  regex: "true"
+                - source_labels:
+                    - __meta_kubernetes_pod_annotation_prometheus_io_port
+                    - __meta_kubernetes_pod_container_port_number
+                  action: keep_if_equal
                 - source_labels:
                     - __meta_kubernetes_pod_annotation_prometheus_io_scheme
                   action: replace

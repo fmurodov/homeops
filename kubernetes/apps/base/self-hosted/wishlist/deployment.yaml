@@ -216,6 +216,10 @@ spec:
         - name: litestream
           image: litestream/litestream:0.5.20@sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
           args: [replicate, -config, /etc/litestream.yml]
+          ports:
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
           envFrom: *r2-secret
           securityContext: *sidecar-security
           resources:
