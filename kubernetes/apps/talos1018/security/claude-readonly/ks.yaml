@@ -14,6 +14,6 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/security/claude-readonly/app
+  path: ./kubernetes/apps/base/security/claude-readonly
   prune: true
   wait: true
