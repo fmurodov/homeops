@@ -1,0 +1,33 @@
+---
+# ESPHome devices are IPv6-only, SLAAC without DHCP, so nothing registers their names.
+# IoT VLAN ULA + EUI-64 from the Wi-Fi MAC: static, works offline and survives an ISP prefix change.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: esphome
+spec:
+  endpoints:
+    - dnsName: "esp-seed-c6-1.${CLUSTER_DOMAIN}"
+      recordType: AAAA
+      targets:
+        - "fd6d:cefe:ddc3:2:9aa3:16ff:fe8e:3edc"
+    - dnsName: "esp-seed-c6-2.${CLUSTER_DOMAIN}"
+      recordType: AAAA
+      targets:
+        - "fd6d:cefe:ddc3:2:1251:dbff:fe1a:c204"
+    - dnsName: "esp-seed-c6-5.${CLUSTER_DOMAIN}"
+      recordType: AAAA
+      targets:
+        - "fd6d:cefe:ddc3:2:b63a:45ff:fe8a:d108"
+    - dnsName: "p1-dongle-pro.${CLUSTER_DOMAIN}"
+      recordType: AAAA
+      targets:
+        - "fd6d:cefe:ddc3:2:3685:18ff:fec5:8bc0"
+    - dnsName: "cybersaiyan-badge.${CLUSTER_DOMAIN}"
+      recordType: AAAA
+      targets:
+        - "fd6d:cefe:ddc3:2:de06:75ff:fef7:5644"
+    - dnsName: "plane-radar.${CLUSTER_DOMAIN}"
+      recordType: AAAA
+      targets:
+        - "fd6d:cefe:ddc3:2:b63a:45ff:fe8a:d2e0"
