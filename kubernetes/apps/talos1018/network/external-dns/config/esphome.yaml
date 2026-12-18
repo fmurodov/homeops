@@ -7,27 +7,27 @@ metadata:
   name: esphome
 spec:
   endpoints:
-    - dnsName: "esp-seed-c6-1.${CLUSTER_DOMAIN}"
+    - dnsName: "esp-seed-c6-1.lan.${DOMAIN}"
       recordType: AAAA
       targets:
         - "fd6d:cefe:ddc3:2:9aa3:16ff:fe8e:3edc"
-    - dnsName: "esp-seed-c6-2.${CLUSTER_DOMAIN}"
+    - dnsName: "esp-seed-c6-2.lan.${DOMAIN}"
       recordType: AAAA
       targets:
         - "fd6d:cefe:ddc3:2:1251:dbff:fe1a:c204"
-    - dnsName: "esp-seed-c6-5.${CLUSTER_DOMAIN}"
+    - dnsName: "esp-seed-c6-5.lan.${DOMAIN}"
       recordType: AAAA
       targets:
         - "fd6d:cefe:ddc3:2:b63a:45ff:fe8a:d108"
-    - dnsName: "p1-dongle-pro.${CLUSTER_DOMAIN}"
+    - dnsName: "p1-dongle-pro.lan.${DOMAIN}"
       recordType: AAAA
       targets:
         - "fd6d:cefe:ddc3:2:3685:18ff:fec5:8bc0"
-    - dnsName: "cybersaiyan-badge.${CLUSTER_DOMAIN}"
+    - dnsName: "cybersaiyan-badge.lan.${DOMAIN}"
       recordType: AAAA
       targets:
         - "fd6d:cefe:ddc3:2:de06:75ff:fef7:5644"
-    - dnsName: "plane-radar.${CLUSTER_DOMAIN}"
+    - dnsName: "plane-radar.lan.${DOMAIN}"
       recordType: AAAA
       targets:
         - "fd6d:cefe:ddc3:2:b63a:45ff:fe8a:d2e0"
