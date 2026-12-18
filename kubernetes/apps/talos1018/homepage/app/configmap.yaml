@@ -27,7 +27,6 @@ data:
     - Smart Home:
       - Energy meter:
           description: p1-dongle-pro
-          href: http://p1-dongle-pro.lan.${DOMAIN}./
           icon: mdi-flash
           ping: p1-dongle-pro.lan.${DOMAIN}.
       - Ventilation:
