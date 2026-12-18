@@ -14,7 +14,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./kubernetes/apps/talos1018/mcp/kubernetes/app
+  path: ./kubernetes/apps/base/mcp/kubernetes
   prune: true
   wait: true
   postBuild:
