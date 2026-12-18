@@ -112,7 +112,10 @@ data:
           "${IPV6_PREFIX_GUA}:4::/64": {name: security, role: security}
           "${IPV6_PREFIX_GUA}:5::/64": {name: srv, role: servers}
           "${IPV6_PREFIX_GUA}:6::/64": {name: lan6, role: clients}
+          fd6d:cefe:ddc3:1::/64: {name: lan, role: clients}
+          fd6d:cefe:ddc3:2::/64: {name: iot, role: iot}
           fd6d:cefe:ddc3:5::/64: {name: srv, role: servers}
+          fd6d:cefe:ddc3:6::/64: {name: lan6, role: clients}
           # Pod range since the GUA pod move (homeops-project#113).
           "${IPV6_PREFIX_GUA}:100::/56": {name: pods, role: servers}
       core:
