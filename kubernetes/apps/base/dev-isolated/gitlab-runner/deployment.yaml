@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: render-config
-          image: gitlab/gitlab-runner:v19.6.2@sha256:0fa41ece7e48be5c2d3fc59339c172f85b0096dd7712d286045bf9cde116c2de
+          image: gitlab/gitlab-runner:v19.7.0@sha256:38e4920459df37a1ead36c8d02116c876e584134ce99bfe7dea2e50e7d81afdf
           # Builds config.toml; the token can't live in the ConfigMap.
           command:
             - sh
@@ -63,7 +63,7 @@ spec:
       containers:
         - name: gitlab-runner
           # renovate: datasource=docker depName=gitlab/gitlab-runner
-          image: gitlab/gitlab-runner:v19.6.2@sha256:0fa41ece7e48be5c2d3fc59339c172f85b0096dd7712d286045bf9cde116c2de
+          image: gitlab/gitlab-runner:v19.7.0@sha256:38e4920459df37a1ead36c8d02116c876e584134ce99bfe7dea2e50e7d81afdf
           command:
             - gitlab-runner
           args:
