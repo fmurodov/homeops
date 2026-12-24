@@ -20,7 +20,7 @@ spec:
       type: RuntimeDefault
   containers:
     - name: import
-      image: ghcr.io/pocket-id/pocket-id:v3.1.0@sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958
+      image: ghcr.io/pocket-id/pocket-id:v3.4.0@sha256:a8ea109244b62dec1384f70715ba6a9b1a3a155f86c6bcf8792a08915f85611d
       command: [/app/pocket-id, import, -p, "-", -y]
       # The distroless image has no shell: the zip arrives on stdin via kubectl attach.
       stdin: true
