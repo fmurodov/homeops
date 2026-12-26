@@ -35,7 +35,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: n8n
-          image: ghcr.io/n8n-io/n8n:3.7.4@sha256:4081c664e5529bf7c67ef82a95c843a3d2ab7e338f710e8ce6c69d4719e0105c
+          image: ghcr.io/n8n-io/n8n:3.8.2@sha256:8a9a8078a143bbd0ef31110b55d3cd4c3733fab5b475e18c36bca11b29974278
           ports:
             - name: http
               containerPort: 8080
@@ -119,7 +119,7 @@ spec:
               mountPath: /home/node/.n8n
         # Version must match n8n.
         - name: runners
-          image: docker.io/n8nio/runners:3.7.0@sha256:0ed306393d542d6791b73e20e4338b614777f68ae276963ee1ed7494656313d6
+          image: docker.io/n8nio/runners:3.8.1@sha256:7c69ac490e313afbd43310153d35454e25ff5bd33dd89242e442194ee19acba7
           env:
             - name: N8N_RUNNERS_TASK_BROKER_URI
               value: http://127.0.0.1:5679
