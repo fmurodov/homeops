@@ -21,6 +21,22 @@ patches:
         path: /spec/template/metadata/annotations
         value:
           k8s.v1.cni.cncf.io/networks: network/multus-macvlan2, network/multus-macvlan3
+      # One-time removal of leftover HA-MCP files; drop after it has run once.
+      - op: add
+        path: /spec/template/spec/initContainers
+        value:
+          - name: remove-ha-mcp-files
+            image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            workingDir: /config
+            command:
+              - sh
+              - -c
+              - |
+                ls -d .ha_mcp* .storage/ha_mcp_tools* custom_components/ha_mcp_tools
+                rm -rf .ha_mcp* .storage/ha_mcp_tools* custom_components/ha_mcp_tools
+            volumeMounts:
+              - name: config
+                mountPath: /config
       - op: add
         path: /spec/template/spec/volumes/-
         value:
