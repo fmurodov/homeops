@@ -51,7 +51,7 @@ spec:
               value: "50000"
             - name: GENERIC_TIMEZONE
               value: "${TIMEZONE}"
-            - name: WEBHOOK_URL
+            - name: N8N_WEBHOOK_URL
               value: "https://n8n-webhook.${DOMAIN}/"
             - name: N8N_PROXY_HOPS
               value: "1"
