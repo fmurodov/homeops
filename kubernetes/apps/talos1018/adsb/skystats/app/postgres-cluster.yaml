@@ -38,21 +38,6 @@ spec:
     initdb:
       database: skystats_db
       owner: skystats
-      # One-off copy from the old Deployment; ignored once the cluster exists.
-      import:
-        type: microservice
-        databases: [skystats_db]
-        source:
-          externalCluster: skystats-db
-  externalClusters:
-    - name: skystats-db
-      connectionParameters:
-        host: skystats-db
-        user: skystats
-        dbname: skystats_db
-      password:
-        name: skystats-secret
-        key: DB_PASSWORD
 ---
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
 apiVersion: barmancloud.cnpg.io/v1

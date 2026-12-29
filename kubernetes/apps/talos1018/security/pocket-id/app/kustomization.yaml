@@ -5,8 +5,6 @@ kind: Kustomization
 namespace: security
 resources:
   - ../../../../base/security/pocket-id
-  # SQLite volume from before Postgres; delete after the move has settled.
-  - ./pvc.yaml
   - ./pocket-id-secret.sops.yaml
   - ./pocket-id-r2-secret.sops.yaml
   - ./pocket-id-pg-app.sops.yaml

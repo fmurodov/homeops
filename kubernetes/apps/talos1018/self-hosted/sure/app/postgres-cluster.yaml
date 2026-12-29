@@ -38,21 +38,6 @@ spec:
     initdb:
       database: sure_production
       owner: sure
-      # One-off copy from the old Deployment; ignored once the cluster exists.
-      import:
-        type: microservice
-        databases: [sure_production]
-        source:
-          externalCluster: sure-postgres
-  externalClusters:
-    - name: sure-postgres
-      connectionParameters:
-        host: sure-postgres
-        user: sure
-        dbname: sure_production
-      password:
-        name: sure-secret
-        key: POSTGRES_PASSWORD
 ---
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
 apiVersion: barmancloud.cnpg.io/v1

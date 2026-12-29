@@ -8,7 +8,7 @@ which re-broadcasts in-cluster to the other feeders plus a local map/API.
                                        │   adsbhub / radarvirtuel / opensky-network
                                        ├─► adsb-api (REAPI :30152, cached via redis)
                                        │     used by readsb's tar1090 route overlay
-                                       └─► skystats (aircraft.json :80 → skystats-db)
+                                       └─► skystats (aircraft.json :80 → skystats-pg)
 ```
 
 `readsb` also feeds adsb.fi, planespotters.net, adsb.lol, airplanes.live,
@@ -45,5 +45,5 @@ Per-app credentials live in that app's own secret: `piaware-config`,
 
 - Feeders reference `readsb` by short name, not FQDN — everything here
   shares the `adsb` namespace.
-- `readsb-data` and `skystats-db-data` carry Longhorn daily-backup labels;
+- `readsb-data` and the `skystats-pg` volume carry Longhorn daily-backup labels;
   `redis-data` doesn't (disposable cache).
