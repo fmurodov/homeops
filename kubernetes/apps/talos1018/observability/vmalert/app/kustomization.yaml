@@ -14,6 +14,7 @@ configMapGenerator:
       - ./rules/dn42.yaml
       - ./rules/longhorn.yaml
       - ./rules/mosquitto.yaml
+      - ./rules/netbox.yaml
       - ./rules/tunnel.yaml
       - ./rules/thread.yaml
       - ./rules/vulnerabilities.yaml

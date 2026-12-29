@@ -15,6 +15,8 @@ data:
   DB_HOST: netbox-pg-rw
   DB_NAME: netbox
   DB_USER: netbox
+  # The worker forks per job; children sharing a pooled TLS connection break it.
+  DB_POOL: "false"
   MAX_DB_WAIT_TIME: "120"
   REDIS_HOST: netbox-redis
   SKIP_SUPERUSER: "true"
