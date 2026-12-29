@@ -38,21 +38,6 @@ spec:
     initdb:
       database: netbox
       owner: netbox
-      # One-off copy from the old Deployment; ignored once the cluster exists.
-      import:
-        type: microservice
-        databases: [netbox]
-        source:
-          externalCluster: netbox-postgres
-  externalClusters:
-    - name: netbox-postgres
-      connectionParameters:
-        host: netbox-postgres
-        user: netbox
-        dbname: netbox
-      password:
-        name: netbox-secret
-        key: POSTGRES_PASSWORD
 ---
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
 apiVersion: barmancloud.cnpg.io/v1

@@ -7,7 +7,6 @@ resources:
   - ./pvcs.yaml
   - ./netbox-secret.sops.yaml
   - ./configmap.yaml
-  - ./postgres.yaml
   - ./postgres-cluster.yaml
   - ./postgres-s3-secret.sops.yaml
   - ./redis.yaml
