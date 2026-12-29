@@ -56,9 +56,15 @@ spec:
                   key: PLANEFINDER_SHARECODE
           ports:
             - containerPort: 30053
+          # The image's healthcheck.sh resolves readsb to IPv6 but only looks for
+          # IPv4 connections, so it always fails.
           livenessProbe:
             exec:
-              command: ["/scripts/healthcheck.sh"]
+              command:
+                - /bin/sh
+                - -c
+                - >-
+                  netstat -tn | grep -q ":30005 .*ESTABLISHED"
             initialDelaySeconds: 3600
             periodSeconds: 600
             timeoutSeconds: 30
