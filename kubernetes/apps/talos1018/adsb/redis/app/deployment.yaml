@@ -47,14 +47,16 @@ spec:
               command: [valkey-cli, ping]
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
           readinessProbe:
             exec:
               command: [valkey-cli, ping]
             initialDelaySeconds: 5
             periodSeconds: 5
+            timeoutSeconds: 5
           resources:
             limits:
-              cpu: "0.1"
+              cpu: "0.5"
               memory: "256Mi"
             requests:
               cpu: "0.01"

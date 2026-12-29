@@ -59,9 +59,16 @@ spec:
                 secretKeyRef:
                   name: adsbhub-config
                   key: ADSBHUB_CLIENTKEY
+          # The image's healthcheck.sh resolves readsb to IPv6 but only looks for
+          # IPv4 connections, so it always fails.
           livenessProbe:
             exec:
-              command: ["/scripts/healthcheck.sh"]
+              command:
+                - /bin/sh
+                - -c
+                - >-
+                  netstat -tn | grep -q ":30003 .*ESTABLISHED"
+                  && netstat -tn | grep -q ":5001 .*ESTABLISHED"
             initialDelaySeconds: 3600
             periodSeconds: 600
             timeoutSeconds: 30
