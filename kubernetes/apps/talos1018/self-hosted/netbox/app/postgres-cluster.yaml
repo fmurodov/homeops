@@ -29,6 +29,10 @@ spec:
       memory: 256Mi
     limits:
       memory: 1Gi
+  monitoring:
+    customQueriesConfigMap:
+      - name: netbox-pg-queries
+        key: queries.yaml
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
@@ -38,6 +42,23 @@ spec:
     initdb:
       database: netbox
       owner: netbox
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kubernetes
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: netbox-pg-queries
+  labels:
+    cnpg.io/reload: ""
+data:
+  # Every background job run adds a row; the NetBoxJobsStalled alert watches it.
+  queries.yaml: |
+    netbox_jobs:
+      query: SELECT n_tup_ins AS created FROM pg_catalog.pg_stat_user_tables WHERE relname = 'core_job'
+      metrics:
+        - created:
+            usage: COUNTER
+            description: Rows ever added to core_job
 ---
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
 apiVersion: barmancloud.cnpg.io/v1
