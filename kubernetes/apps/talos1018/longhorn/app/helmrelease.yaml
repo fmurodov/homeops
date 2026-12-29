@@ -44,6 +44,8 @@ spec:
       autoCleanupSnapshotAfterOnDemandBackupCompleted: "true"
       removeSnapshotsDuringFilesystemTrim: "enabled"
       defaultReplicaCount: "3"
+      # Default 0 leaves volumes on the old engine after a chart update.
+      concurrentAutomaticEngineUpgradePerNodeLimit: "1"
       createDefaultDiskLabeledNodes: true
       # Talos UserVolume partition, not shared with containerd, so the old 30%
       # reserve is unnecessary. Only affects default disks created from now on.
