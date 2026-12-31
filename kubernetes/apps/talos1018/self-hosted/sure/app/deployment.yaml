@@ -32,7 +32,7 @@ spec:
       containers:
         - name: sure
           # renovate: datasource=docker depName=ghcr.io/we-promise/sure
-          image: ghcr.io/we-promise/sure:0.7.7@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913
+          image: ghcr.io/we-promise/sure:0.7.8@sha256:484791fa7d923979eeb058e67ff00a8b5a294f8b543ff12f7570b358dd700fe5
           ports:
             - name: http
               containerPort: 3000
@@ -98,7 +98,7 @@ spec:
               mountPath: /rails/storage
         - name: worker
           # renovate: datasource=docker depName=ghcr.io/we-promise/sure
-          image: ghcr.io/we-promise/sure:0.7.7@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913
+          image: ghcr.io/we-promise/sure:0.7.8@sha256:484791fa7d923979eeb058e67ff00a8b5a294f8b543ff12f7570b358dd700fe5
           command:
             - bundle
             - exec
