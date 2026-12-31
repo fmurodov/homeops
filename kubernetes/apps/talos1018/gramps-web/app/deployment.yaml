@@ -41,7 +41,7 @@ spec:
               memory: 128Mi
       containers:
         - name: gramps-web
-          image: ghcr.io/gramps-project/grampsweb:26.12.1@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
+          image: ghcr.io/gramps-project/grampsweb:26.12.2@sha256:44d9bc6a9105a917ed78c810522b4a9c3f1b997a0aef76fdbfbe24bff432182c
           # Rebuild the read-only tree from the export on every start.
           # args, not command: the image entrypoint sets up the secret key and user DB.
           args:
