@@ -42,7 +42,7 @@ spec:
             - name: TZ
               value: ${TIMEZONE}
             - name: BASE_URL
-              value: "https://recipe.${DOMAIN}"
+              value: "https://recipe.${CLUSTER_DOMAIN}"
             - name: OIDC_AUTH_ENABLED
               value: "true"
             - name: OIDC_PROVIDER_NAME

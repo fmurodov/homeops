@@ -1,8 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
-# Public via the tunnel, so only the gateway and the Homepage widget may reach
-# it, and it may only reach DNS, Pocket ID and the internet: the recipe sites
-# it imports from (homeops-project#132).
+# Only the gateway and the Homepage widget may reach it, and it may only reach
+# DNS, Pocket ID and the internet: the recipe sites it imports from
+# (homeops-project#132).
 # kubelet probes come from the host, which Cilium allows by default.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

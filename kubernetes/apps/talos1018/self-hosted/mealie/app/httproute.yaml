@@ -17,11 +17,11 @@ metadata:
     gethomepage.dev/widget.version: "2"
 spec:
   parentRefs:
-    - name: internet-gateway
+    - name: internal-gateway
       namespace: network
-      sectionName: https-external
+      sectionName: https-internal
   hostnames:
-    - "recipe.${DOMAIN}"
+    - "recipe.${CLUSTER_DOMAIN}"
   rules:
     - matches:
         - path:
