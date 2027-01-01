@@ -27,8 +27,6 @@ data:
         service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
       - hostname: "pid.${DOMAIN}"
         service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
-      - hostname: "recipe.${DOMAIN}"
-        service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
       - hostname: "wishlist.${DOMAIN}"
         service: https://cilium-gateway-internet-gateway.network.svc.cluster.local
       - service: http_status:404

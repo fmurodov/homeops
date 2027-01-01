@@ -24,7 +24,6 @@ spec:
                   - https://wishlist.${DOMAIN}/manifest.webmanifest
                   - https://pid.${DOMAIN}/.well-known/openid-configuration
                   - https://ip.${DOMAIN}/all.json
-                  - https://recipe.${DOMAIN}/api/app/about
                   - https://n8n-webhook.${DOMAIN}/healthz
             relabel_configs:
               - source_labels: [__address__]
