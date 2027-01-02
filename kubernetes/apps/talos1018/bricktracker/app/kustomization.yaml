@@ -11,3 +11,4 @@ resources:
   - bricktracker-secret.sops.yaml
   - configmap.yaml
   - httproute.yaml
+  - networkpolicy.yaml

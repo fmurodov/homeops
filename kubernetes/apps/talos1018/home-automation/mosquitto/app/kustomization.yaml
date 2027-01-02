@@ -11,3 +11,4 @@ resources:
   - certificate.yaml
   - mosquitto-secret.sops.yaml
   - mosquitto-clients-secret.sops.yaml
+  - networkpolicy.yaml

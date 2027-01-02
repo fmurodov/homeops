@@ -12,3 +12,4 @@ resources:
   - service.yaml
   - configmap.yaml
   - httproute.yaml
+  - networkpolicy.yaml
