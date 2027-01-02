@@ -9,3 +9,4 @@ resources:
   - pvc.yaml
   - helmrelease.yaml
   - ssh-service.yaml
+  - networkpolicy.yaml

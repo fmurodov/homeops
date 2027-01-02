@@ -14,3 +14,4 @@ resources:
   - ./httproute.yaml
   - ./pdb.yaml
   - ./backup-cronjob.yaml
+  - ./networkpolicy.yaml

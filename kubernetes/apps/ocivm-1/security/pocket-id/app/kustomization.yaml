@@ -50,3 +50,10 @@ patches:
       - op: replace
         path: /spec/egress/3/toCIDRSet/1/except/3
         value: "${OCI_IPV6_PREFIX}::/64"
+  - target:
+      kind: CiliumNetworkPolicy
+      name: pocket-id-pg
+    patch: |
+      - op: replace
+        path: /spec/egress/3/toCIDRSet/1/except/3
+        value: "${OCI_IPV6_PREFIX}::/64"
