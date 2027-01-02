@@ -23,6 +23,7 @@ can't be changed: converting means a new tunnel and repointed DNS.
 2. A `hostname:` rule in the cluster's `configmap.yaml` (listed by name, no wildcard, so a stray proxied
    record publishes nothing).
 3. The name in `tunnel_subdomains` in fmurodov-tf, pointing at the cluster's tunnel.
+4. The app's pods and port in `networkpolicy.yaml`, or the gateway answers 403.
 
 ## ifconfig tunnel
 

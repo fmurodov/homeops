@@ -6,3 +6,4 @@ resources:
   - namespace.yaml
   - deployment.yaml
   - pdb.yaml
+  - networkpolicy.yaml

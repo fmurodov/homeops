@@ -9,3 +9,4 @@ namespace: cloudflared
 resources:
   - configmap.yaml
   - deployment.yaml
+  - networkpolicy.yaml

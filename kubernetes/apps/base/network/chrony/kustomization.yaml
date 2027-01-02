@@ -6,3 +6,4 @@ namespace: network
 resources:
   - daemonset.yaml
   - service.yaml
+  - networkpolicy.yaml
