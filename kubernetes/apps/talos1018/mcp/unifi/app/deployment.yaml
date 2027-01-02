@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: unifi-mcp
-          image: ghcr.io/sirkirby/unifi-network-mcp:0.64.2@sha256:cc77e88752ba3ddda9bcda7a3eed21bf31fb335c723c8f317bf7b681cac61bb7
+          image: ghcr.io/sirkirby/unifi-network-mcp:0.67.0@sha256:bc62a1fd5269fc06263c941afea05956c165fff8ccb4075950296287c21e8665
           ports:
             - name: http
               containerPort: 3000
