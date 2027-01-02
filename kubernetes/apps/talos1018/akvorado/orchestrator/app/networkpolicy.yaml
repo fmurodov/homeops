@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# Hands out the configuration, SNMP credentials included. Ingress only.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: akvorado-orchestrator
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: akvorado-orchestrator
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: akvorado-console
+        - matchLabels:
+            app.kubernetes.io/name: akvorado-inlet
+        - matchLabels:
+            app.kubernetes.io/name: akvorado-outlet
+        - matchLabels:
+            app.kubernetes.io/name: akvorado-clickhouse
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: victoria-metrics-single
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

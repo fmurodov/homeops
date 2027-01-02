@@ -7,3 +7,4 @@ resources:
   - unpoller-secret.sops.yaml
   - deployment.yaml
   - service.yaml
+  - networkpolicy.yaml

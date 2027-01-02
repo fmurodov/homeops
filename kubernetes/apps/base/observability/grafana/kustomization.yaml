@@ -6,6 +6,7 @@ namespace: observability
 resources:
   - ./helmrepository.yaml
   - ./helmrelease.yaml
+  - ./networkpolicy.yaml
 configMapGenerator:
   - name: grafana-dashboards-custom
     files:

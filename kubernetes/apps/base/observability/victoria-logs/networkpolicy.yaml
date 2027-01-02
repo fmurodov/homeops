@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# No login of its own, and it never connects out.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: victoria-logs
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: victoria-logs-single
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: fluent-bit
+        - matchLabels:
+            app.kubernetes.io/name: grafana
+        - matchLabels:
+            app.kubernetes.io/name: victoria-metrics-single
+        - matchLabels:
+            app.kubernetes.io/instance: oauth2-proxy-victoria-logs
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: mcp
+            app.kubernetes.io/name: victoria-logs-mcp
+      toPorts:
+        - ports:
+            - port: "9428"
+              protocol: TCP
+  egress:
+    - {}
