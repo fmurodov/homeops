@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# Public static site: only the gateway may reach it, and it needs no egress.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: website
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: website
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  # An empty rule turns on default deny without allowing anything.
+  egress:
+    - {}

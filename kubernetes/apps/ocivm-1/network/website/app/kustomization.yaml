@@ -6,6 +6,7 @@ namespace: network
 resources:
   - ./deployment.yaml
   - ./httproute.yaml
+  - ./networkpolicy.yaml
 configMapGenerator:
   - name: website
     files:

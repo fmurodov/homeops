@@ -24,3 +24,10 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/resources/requests/cpu
         value: 10m
+  - target:
+      kind: CiliumNetworkPolicy
+      name: chrony
+    patch: |
+      - op: replace
+        path: /spec/egress/1/toCIDRSet/1/except/3
+        value: "${OCI_IPV6_PREFIX}::/64"
