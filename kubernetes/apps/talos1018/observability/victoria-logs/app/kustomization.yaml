@@ -9,5 +9,6 @@ resources:
   - ./syslog-service.yaml
   - ./httproute.yaml
   - ./oauth2-proxy
+  - ./networkpolicy.yaml
 patches:
   - path: ./helmrelease-patch.yaml

@@ -9,6 +9,7 @@ resources:
   - akvorado-unifi-secret.sops.yaml
   - deployment.yaml
   - service.yaml
+  - networkpolicy.yaml
 configMapGenerator:
   - name: akvorado-devices-sync
     files:
